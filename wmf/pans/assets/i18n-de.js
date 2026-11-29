@@ -724,5 +724,12 @@ window.WMF_I18N_DE = {
   "A steak cooking in a WMF pan with a honeycomb surface": "Ein Steak in einer WMF Pfanne mit Wabenoberfläche",
   "Pause film": "Film pausieren",
   "Play film": "Film abspielen",
-  'Weight': 'Gewicht'
+  'Weight': 'Gewicht',
+  'Minimum price': 'Mindestpreis',
+  'Maximum price': 'Höchstpreis',
+  'Min': 'Min.',
+  'Max': 'Max.',
+  'Campaign': 'Aktion',
+  'Gift ideas for every cook': 'Geschenkideen für alle, die gern kochen',
+  'Shop gifts': 'Geschenke entdecken'
 };

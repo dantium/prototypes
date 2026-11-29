@@ -21,6 +21,7 @@ Nothing else in the mega menu changes.
 | Filter sidebar | Scrolls away with the page | Sticky (>900px): pins beneath the results toolbar, scrolls internally when tall, no scrollbar; mobile drawer unchanged |
 | Option counts | No numbers on options | Every option shows its expected result count — computed from search + all *other* selected groups (OR within a group, AND across); zero-count options dim but stay clickable |
 | Category switch | Resets all selections | Compatible selections carry over (options that exist in the new category); their groups open; "Clear all" clears everything. Prototype: sessionStorage — live: prefer URL params |
+| Price filter | Range slider | Keeps the range slider and adds editable **Min / Max** fields (whole euros), kept in sync. Bounds = lowest/highest variant price in the category. Slider applies on release, fields on Enter or leaving the field; a min above the max is swapped, empty fields reset to the bound. A product matches when any variant price is in range. One chip ("€60 – €120"); the full range = no filter |
 
 ## PLP — Product tile
 
@@ -28,6 +29,9 @@ Nothing else in the mega menu changes.
 |---|---|---|
 | Tile content | Older condensed tile | Shared Product Card v2 extension: collection → name → rating → Price Summary / Card → size variants → availability. Native WMF Rotis Web: collection 12/16 Regular, name 15/22 Medium, price 20/30 Bold, supporting price 12/16. Price-line gap 2 px; 8 px after image, 4 px before price, 8 px before size/availability; row gutter 32 px |
 | Tile image | Product shot inset; hover shows in-use photo (desktop) | Product shot fills the tile edge-to-edge. **Mobile:** swipeable 2-slide gallery (product shot → in-use photo) with a progress bar under the image, as on the live PLP; badges/buttons stay fixed while images swipe. Desktop hover unchanged |
+| Cooktop line | — | Hob icon + short text ("All cooktops" / "Not for induction" / list). Hover, focus or tap opens **Suitable for:** a plain list of the compatible cooktops only (induction first), straight from the PIM cooktop field. No ticks or crosses |
+| Image icons (bag, wishlist) | — | Solid white 44 px circles with a soft shadow so they stay legible on light packshots and dark mood images |
+| Marketing banners | Promo tile inside the grid | **None in the grid by default.** A category campaign (CMS) takes a full-width row of its own after the second product row on every viewport, never while searching. Preview: `pans.html?campaign=1` (placeholder copy) |
 | Cart quantity | Shown in the header only | Also on the tile's bag button (badge on the circle, none at 0) |
 | Out of stock | No action on the tile | **Out of stock · selected size** plus bold underlined **Notify me**. Centered email dialog retains product/SKU/size; validates email and demonstrates activation; Escape/×/backdrop close and restore focus. No bell. Preview note explicitly says no email is sent; only selected SKU activation is stored for the session. Production needs the stock-alert API |
 

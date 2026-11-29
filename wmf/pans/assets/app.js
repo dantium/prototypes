@@ -12,6 +12,7 @@
   var eur = function (n) {
     return LANG === 'de' ? n.toFixed(2).replace('.', ',') + ' €' : '€' + n.toFixed(2);
   };
+  var eur0 = function (n) { return LANG === 'de' ? n + ' €' : '€' + n; };
   var img = function (sku) { return 'assets/products/' + sku + '.jpg'; };
 
   /* ---- language: EN default, DE via the locale switcher (?lang= wins once,
@@ -476,26 +477,26 @@
     return '<div class="card-rating" aria-label="' + p.rating.toFixed(1) + ' / 5"><span class="card-stars" aria-hidden="true">' + stars + '</span><span class="rating-count">' + p.rating.toFixed(1) + ' (' + p.reviews + ')</span></div>';
   }
   /* Cooktop line at the foot of the tile (UX-study key finding): hob icon +
-     short text; hover, focus or tap opens a list of every cooktop type with
-     induction first, ticked or crossed. Data: product cooktop field (PIM). */
+     short text; hover, focus or tap opens the list of cooktops the product
+     works on, induction first. Only compatible cooktops are listed (no ticks
+     or crosses), so it renders straight from the product cooktop field (PIM). */
   var ALL_HOBS = ['Induction', 'Gas', 'Electric', 'Glass ceramic'];
   var ICON_HOB = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5"/><circle cx="8" cy="8" r="2.75"/><circle cx="16.25" cy="8.25" r="2"/><circle cx="7.75" cy="16.25" r="2"/><circle cx="16" cy="16" r="2.75"/></svg>';
-  var TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
-  var CROSS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function hobOrder(a, b) {
+    var ia = ALL_HOBS.indexOf(a), ib = ALL_HOBS.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  }
   function cardHobHTML(p) {
-    var c = p.cooktop || [];
+    var c = (p.cooktop || []).slice().sort(hobOrder);
     if (!c.length) return '';
     var induction = c.indexOf('Induction') >= 0;
     var all = ALL_HOBS.every(function (h) { return c.indexOf(h) >= 0; });
     var label = !induction ? t('Not for induction') : all ? t('All cooktops') : c.map(function (h) { return t(h); }).join(', ');
-    var rows = ALL_HOBS.map(function (h) {
-      var ok = c.indexOf(h) >= 0;
-      return '<li class="' + (ok ? 'yes' : 'no') + '">' + (ok ? TICK : CROSS) + '<span>' + t(h) + '</span><span class="sr-only">: ' + t(ok ? 'suitable' : 'not suitable') + '</span></li>';
-    }).join('');
+    var rows = c.map(function (h) { return '<li>' + esc(t(h)) + '</li>'; }).join('');
     var id = 'hob-' + p.id;
     return '<div class="card-hob' + (induction ? '' : ' no-induction') + '">' +
       '<button type="button" class="card-hob-btn" aria-expanded="false" aria-controls="' + id + '">' + ICON_HOB + '<span>' + label + '</span></button>' +
-      '<div class="hob-pop" id="' + id + '" role="region" aria-label="' + t('Suitable cooktops') + '"><p class="hob-pop-title">' + t('Suitable cooktops') + '</p><ul>' + rows + '</ul></div></div>';
+      '<div class="hob-pop" id="' + id + '" role="region" aria-label="' + t('Suitable for') + '"><p class="hob-pop-title">' + t('Suitable for') + '</p><ul>' + rows + '</ul></div></div>';
   }
 
   var HEART = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 5.3a4.9 4.9 0 0 0-6.9 0L12 6.5l-1.2-1.2a4.9 4.9 0 0 0-6.9 6.9l1.2 1.2L12 20.3l6.9-6.9 1.2-1.2a4.9 4.9 0 0 0 0-6.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -693,10 +694,30 @@
   window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { fitOptRows(); }, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitOptRows(); });
 
+  /* Campaign row. Marketing banners never sit in the grid by default (UX
+     study: they interrupt browsing). A campaign set for the category in the
+     CMS gets a full-width row of its own after the second product row, on
+     every viewport. Not while searching. Preview: add ?campaign=1 to the URL.
+     Placeholder copy and image. */
+  var CAMPAIGN = /[?&]campaign=1\b/.test(location.search) ? {
+    eyebrow: 'Campaign', title: 'Gift ideas for every cook', cta: 'Shop gifts', href: '#campaign',
+    img: 'assets/hub/teaser-intense.jpg'
+  } : null;
+  function gridCols() { return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1 : 1; }
+  function campaignHTML(c) {
+    return '<a class="grid-banner" href="' + esc(c.href) + '"><img src="' + esc(c.img) + '" alt="" loading="lazy">' +
+      '<span class="grid-banner-copy"><span class="grid-banner-eyebrow">' + esc(t(c.eyebrow)) + '</span>' +
+      '<h3>' + esc(t(c.title)) + '</h3><span class="grid-banner-cta">' + esc(t(c.cta)) + '</span></span></a>';
+  }
+  var bannerCols = 0;
+  window.addEventListener('resize', function () { if (CAMPAIGN && DATA && gridCols() !== bannerCols) renderGrid(); });
+
   function renderGrid() {
     if (!grid) return;
     var list = currentList();
     var cards = list.slice(0, shown).map(cardHTML);
+    bannerCols = gridCols();
+    if (CAMPAIGN && !searchQ && cards.length > bannerCols * 2) cards.splice(bannerCols * 2, 0, campaignHTML(CAMPAIGN));
     grid.innerHTML = cards.length ? cards.join('') : noResultsHTML();
     fitOptRows(grid);
     // zero results: strip the page down to the message and its escape routes
@@ -1113,6 +1134,16 @@
     var sizes = uniq(LIST.reduce(function (a, p) { return a.concat(p.sizes); }, []))
                   .sort(function (a, b) { return rank(a) - rank(b); });
     var series = uniq(LIST.map(function (p) { return p.series; })).sort();
+    /* Price = range slider + editable min/max fields (live-shop slider kept).
+       Bounds come from the category's variant prices in whole euros; the one
+       selection is stored as "lo-hi" so chips, Clear all and the saved
+       filters handle it like any other option. */
+    function priceGroup() {
+      var prices = LIST.reduce(function (a, p) { return a.concat(p.variants.map(function (v) { return v.price; })); }, []);
+      if (!prices.length) return null;
+      return { key: 'price', title: 'Price', open: false, options: [],
+        range: { min: Math.floor(Math.min.apply(null, prices)), max: Math.ceil(Math.max.apply(null, prices)) } };
+    }
 
     /* Group order follows the approved Figma rail. */
     FACETS = [
@@ -1121,11 +1152,7 @@
         return { label: s, hint: SIZE_HINTS[s], test: function (p) { return p.sizes.indexOf(s) >= 0; } }; }) },
       pim.technique,
       pim.cooktop,
-      { key: 'price', title: 'Price', open: false, options: [
-        { label: 'Under €50',   test: function (p) { return p.minPrice < 50; } },
-        { label: '€50 – €100',  test: function (p) { return p.minPrice >= 50 && p.minPrice < 100; } },
-        { label: '€100 – €150', test: function (p) { return p.minPrice >= 100 && p.minPrice < 150; } },
-        { label: 'Over €150',   test: function (p) { return p.minPrice >= 150; } } ] },
+      priceGroup(),
       { key: 'series', title: 'Series', open: false, options: series.map(function (s) {
         return { label: s, test: function (p) { return p.series === s; } }; }) },
       { key: 'availability', title: 'Availability', open: false, options: [
@@ -1135,6 +1162,48 @@
       pim.occasion
     ].filter(Boolean);
     FACETS.forEach(function (g) { selected[g.key] = selected[g.key] || []; });
+  }
+
+  function parseRange(v) { var m = /^(\d+)-(\d+)$/.exec(v || ''); return m ? [+m[1], +m[2]] : null; }
+  function optionText(g, label) {
+    var r = g.range && parseRange(label);
+    return r ? eur0(r[0]) + ' – ' + eur0(r[1]) : t(label);
+  }
+  function priceRangeHTML(g) {
+    var b = g.range, r = parseRange(selected[g.key][0]) || [b.min, b.max];
+    var cur = LANG === 'de' ? '' : '<span aria-hidden="true">€</span>', suf = LANG === 'de' ? '<span aria-hidden="true">€</span>' : '';
+    var slider = function (cls, val, lbl) {
+      return '<input type="range" class="' + cls + '" min="' + b.min + '" max="' + b.max + '" step="1" value="' + val + '" aria-label="' + t(lbl) + '">';
+    };
+    var field = function (cls, val, lbl, short) {
+      return '<label class="price-field">' + t(short) + '<span class="price-input">' + cur +
+        '<input type="number" class="' + cls + '" inputmode="numeric" min="' + b.min + '" max="' + b.max + '" step="1" value="' + val + '" aria-label="' + t(lbl) + '">' + suf + '</span></label>';
+    };
+    return '<div class="price-range" data-key="' + g.key + '">' +
+      '<div class="price-slider"><span class="price-fill"></span>' + slider('pr-lo', r[0], 'Minimum price') + slider('pr-hi', r[1], 'Maximum price') + '</div>' +
+      '<div class="price-fields">' + field('pf-lo', r[0], 'Minimum price', 'Min') + '<span class="price-dash" aria-hidden="true">–</span>' + field('pf-hi', r[1], 'Maximum price', 'Max') + '</div></div>';
+  }
+  /* move the slider thumbs, fields and track fill to lo/hi (no re-render) */
+  function syncPriceUI(box, g, lo, hi) {
+    var b = g.range, span = (b.max - b.min) || 1;
+    box.querySelector('.pr-lo').value = lo; box.querySelector('.pr-hi').value = hi;
+    var fl = box.querySelector('.pf-lo'), fh = box.querySelector('.pf-hi');
+    if (document.activeElement !== fl) fl.value = lo;
+    if (document.activeElement !== fh) fh.value = hi;
+    var fill = box.querySelector('.price-fill');
+    fill.style.left = ((lo - b.min) / span * 100) + '%';
+    fill.style.right = ((b.max - hi) / span * 100) + '%';
+  }
+  function syncPriceFromState(box, g) {
+    var r = parseRange(selected[g.key][0]) || [g.range.min, g.range.max];
+    syncPriceUI(box, g, r[0], r[1]);
+  }
+  function setPrice(g, lo, hi) {
+    var b = g.range;
+    lo = Math.max(b.min, Math.min(b.max, Math.round(lo))); hi = Math.max(b.min, Math.min(b.max, Math.round(hi)));
+    if (lo > hi) { var x = lo; lo = hi; hi = x; }        // typed the wrong way round: swap
+    selected[g.key] = (lo <= b.min && hi >= b.max) ? [] : [lo + '-' + hi];
+    applyFilters();
   }
 
   /* groups with many options collapse to the first few (selected ones stay visible) */
@@ -1147,7 +1216,12 @@
     facetsEl.querySelectorAll('.filter-group.open').forEach(function (fg) {
       openNow[fg.getAttribute('data-key')] = true;
     });
-    facetsEl.innerHTML = FACETS.map(function (g) {
+    var html = FACETS.map(function (g) {
+      if (g.range) {
+        return '<div class="filter-group' + (g.open || openNow[g.key] ? ' open' : '') + '" data-key="' + g.key + '">' +
+          '<button class="filter-head">' + esc(t(g.title)) + ' <span class="filter-toggle"></span></button>' +
+          '<div class="filter-body">' + priceRangeHTML(g) + '</div></div>';
+      }
       var base = groupBase(g);
       var over = g.options.length > FACET_LIMIT;
       var showAll = !over || facetsExpanded[g.key];
@@ -1171,12 +1245,29 @@
       return '<div class="filter-group' + (g.open || openNow[g.key] ? ' open' : '') + '" data-key="' + g.key + '">' +
         '<button class="filter-head">' + esc(t(g.title)) + ' <span class="filter-toggle"></span></button>' +
         '<div class="filter-body">' + rows + more + '</div></div>';
-    }).join('');
+    });
+    // first render writes everything; later renders swap the checkbox groups
+    // only and leave the price controls in place (keeps focus while typing)
+    if (facetsEl.children.length !== FACETS.length) facetsEl.innerHTML = html.join('');
+    else FACETS.forEach(function (g, i) {
+      var el = facetsEl.children[i];
+      if (g.range && el.getAttribute('data-key') === g.key) return;
+      el.outerHTML = html[i];
+    });
+    FACETS.forEach(function (g) {
+      if (!g.range) return;
+      var box = facetsEl.querySelector('.price-range[data-key="' + g.key + '"]');
+      if (box) syncPriceFromState(box, g);
+    });
   }
 
   function passGroup(g, p) {
     var chosen = selected[g.key];
     if (!chosen || !chosen.length) return true;
+    if (g.range) {
+      var r = parseRange(chosen[0]); if (!r) return true;
+      return p.variants.some(function (v) { return v.price >= r[0] && v.price <= r[1]; });
+    }
     return g.options.some(function (o) { return chosen.indexOf(o.label) >= 0 && o.test(p); });
   }
   function passFacets(p) {
@@ -1196,8 +1287,8 @@
     var chips = [];
     FACETS.forEach(function (g) {
       selected[g.key].forEach(function (label) {
-        chips.push('<span class="chip">' + esc(t(label)) +
-          '<button aria-label="Remove ' + esc(label) + '" data-key="' + g.key + '" data-label="' + esc(label) + '">' + I.xs + '</button></span>');
+        chips.push('<span class="chip">' + esc(optionText(g, label)) +
+          '<button aria-label="Remove ' + esc(optionText(g, label)) + '" data-key="' + g.key + '" data-label="' + esc(label) + '">' + I.xs + '</button></span>');
       });
     });
     return chips;
@@ -1446,6 +1537,12 @@
     try { saved = JSON.parse(sessionStorage.getItem(FILTER_STORE) || '{}'); } catch (e) { return; }
     FACETS.forEach(function (g) {
       if (!saved[g.key] || !saved[g.key].length) return;
+      if (g.range) {
+        var r = parseRange(saved[g.key][0]); if (!r) return;
+        var lo = Math.max(g.range.min, r[0]), hi = Math.min(g.range.max, r[1]);
+        if (lo <= hi && (lo > g.range.min || hi < g.range.max)) { selected[g.key] = [lo + '-' + hi]; g.open = true; }
+        return;
+      }
       var ok = saved[g.key].filter(function (l) {
         return g.options.some(function (o) { return o.label === l; });
       });
@@ -1470,6 +1567,31 @@
             if (head && head.getAttribute('data-more') === key) fg.classList.add('open');
           });
         }
+      });
+      var priceCtx = function (el) {
+        var box = el.closest('.price-range'); if (!box) return null;
+        var g = FACETS.filter(function (x) { return x.key === box.getAttribute('data-key'); })[0];
+        return g ? { box: box, g: g } : null;
+      };
+      // dragging: thumbs can't cross; fields + fill follow live, applied on release
+      facetsEl.addEventListener('input', function (e) {
+        if (e.target.type !== 'range') return;
+        var c = priceCtx(e.target); if (!c) return;
+        var lo = +c.box.querySelector('.pr-lo').value, hi = +c.box.querySelector('.pr-hi').value;
+        if (lo > hi) { if (e.target.classList.contains('pr-lo')) lo = hi; else hi = lo; }
+        syncPriceUI(c.box, c.g, lo, hi);
+      });
+      facetsEl.addEventListener('change', function (e) {
+        var c = (e.target.type === 'range' || e.target.type === 'number') && priceCtx(e.target);
+        if (!c) return;
+        var lo = +c.box.querySelector(e.target.type === 'range' ? '.pr-lo' : '.pf-lo').value;
+        var hi = +c.box.querySelector(e.target.type === 'range' ? '.pr-hi' : '.pf-hi').value;
+        if (e.target.type === 'number' && e.target.value === '') { if (e.target.classList.contains('pf-lo')) lo = c.g.range.min; else hi = c.g.range.max; }
+        setPrice(c.g, lo, hi);
+        if (e.target.type === 'number') syncPriceFromState(c.box, c.g);
+      });
+      facetsEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.type === 'number') e.target.blur();
       });
       facetsEl.addEventListener('change', function (e) {
         var cb = e.target.closest('input[type="checkbox"]'); if (!cb) return;

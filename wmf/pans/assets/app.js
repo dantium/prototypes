@@ -673,21 +673,35 @@
     document.querySelectorAll('.card-hob.open').forEach(function (h) { h.classList.remove('open'); h.querySelector('.card-hob-btn').setAttribute('aria-expanded', 'false'); });
   });
 
+  /* Variant rows on the tile: at most OPT_MAX options per row (desktop 5,
+     mobile 4), the selected one always among them; the rest sit behind a
+     "+N more" link to the PDP. If a row is still too wide for the tile
+     (narrow columns), more unselected options fold into the link. */
+  var OPT_MAX = { desktop: 5, mobile: 4 };
+  function optMax() { return window.innerWidth <= 900 ? OPT_MAX.mobile : OPT_MAX.desktop; }
   function fitOptRows(root) {
+    var max = optMax();
     (root || document).querySelectorAll('.card-opt-row').forEach(function (row) {
       var more = row.querySelector('.card-more');
       var items = [].slice.call(row.children).filter(function (el) { return el !== more; });
       items.forEach(function (el) { el.hidden = false; });
-      if (more) more.hidden = true;
-      if (row.scrollWidth <= row.clientWidth + 1 || !more) return;
-      more.hidden = false;
-      var hideable = items.filter(function (el) { return !el.classList.contains('sel'); }).reverse();
+      if (!more) return;
+      more.hidden = true;
+      var sel = items.filter(function (el) { return el.classList.contains('sel'); })[0];
+      var keep = items.slice(0, max);
+      if (sel && keep.indexOf(sel) < 0) keep[max - 1] = sel;
       var n = 0;
-      while (row.scrollWidth > row.clientWidth + 1 && n < hideable.length) {
-        hideable[n].hidden = true; n++;
+      items.forEach(function (el) { if (keep.indexOf(el) < 0) { el.hidden = true; n++; } });
+      var label = function () {
+        more.hidden = !n;
         more.textContent = t('+%n more').replace('%n', n);
+        more.setAttribute('aria-label', t('%n more options').replace('%n', n));
+      };
+      label();
+      var hideable = keep.filter(function (el) { return el !== sel; }).reverse(), i = 0;
+      while (row.scrollWidth > row.clientWidth + 1 && i < hideable.length) {
+        hideable[i].hidden = true; n++; i++; label();
       }
-      more.setAttribute('aria-label', t('%n more options').replace('%n', n));
     });
   }
   var fitTimer;
@@ -1812,7 +1826,7 @@
       }
     });
 
-    fetch('assets/catalog.json?v=20261118a')
+    fetch('assets/catalog.json?v=20261129b')
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
         DATA = d;

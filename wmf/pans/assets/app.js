@@ -777,6 +777,50 @@
   var bannerCols = 0;
   window.addEventListener('resize', function () { if (CAMPAIGN && DATA && gridCols() !== bannerCols) renderGrid(); });
 
+  /* Phones (≤560 px): one-/two-column switch in the toolbar, same tile in
+     both. Two columns by default; the choice is kept for the session. */
+  var COLS_KEY = 'wmf.plp.cols';
+  var ICON_COLS1 = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  var ICON_COLS2 = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="3" width="6" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11.25" y="3" width="6" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  function setCols(n, save) {
+    // keep the first tile on screen in place, so switching doesn't lose the shopper's spot
+    var anchor = null, offset = 0;
+    var tb = document.querySelector('.toolbar'), top = tb ? tb.getBoundingClientRect().bottom : 0;
+    if (save && grid) {
+      var cards = grid.querySelectorAll('.card');
+      for (var i = 0; i < cards.length; i++) {
+        var r = cards[i].getBoundingClientRect();
+        if (r.bottom > top + 40) { anchor = cards[i]; offset = r.top; break; }
+      }
+    }
+    document.body.classList.toggle('grid-1', n === 1);
+    document.querySelectorAll('.view-toggle button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-cols') === n)); });
+    if (save) { try { sessionStorage.setItem(COLS_KEY, String(n)); } catch (e) {} }
+    if (grid && DATA) { if (CAMPAIGN && gridCols() !== bannerCols) renderGrid(); else fitOptRows(grid); }
+    if (anchor) {
+      var same = anchor.isConnected ? anchor : grid.querySelector('.card[data-id="' + anchor.getAttribute('data-id') + '"]');
+      if (same) window.scrollBy(0, same.getBoundingClientRect().top - Math.max(offset, top + 12));
+    }
+  }
+  (function () {
+    var right = document.querySelector('.toolbar-right');
+    if (!right || !grid) return;
+    var box = document.createElement('div');
+    box.className = 'view-toggle';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', t('Products per row'));
+    box.innerHTML = '<button type="button" data-cols="1" aria-pressed="false" aria-label="' + t('One per row') + '">' + ICON_COLS1 + '</button>' +
+      '<button type="button" data-cols="2" aria-pressed="true" aria-label="' + t('Two per row') + '">' + ICON_COLS2 + '</button>';
+    right.insertBefore(box, right.querySelector('.sort'));
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-cols]');
+      if (b) setCols(+b.getAttribute('data-cols'), true);
+    });
+    var saved = null;
+    try { saved = sessionStorage.getItem(COLS_KEY); } catch (e) {}
+    setCols(saved === '1' ? 1 : 2, false);
+  })();
+
   function renderGrid() {
     if (!grid) return;
     var list = currentList();

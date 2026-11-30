@@ -968,7 +968,9 @@ body.rail-collapsed .filters { display: none; }
   .s-products .s-row .s-price { font-size: 14px; }
 }
 @media (max-width: 560px) {
-  .grid { grid-template-columns: 1fr; }
+  /* phones: two tiles per row by default; the toolbar switch picks one */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+  body.grid-1 .grid { grid-template-columns: 1fr; gap: 32px; }
   .header-right { gap: 18px; }
   .page-title { font-size: 32px; }
   .comparison__title, .faq h2 { font-size: 22px; letter-spacing: 4px; }
@@ -1409,3 +1411,22 @@ body.plp-dialog-open { overflow:hidden; }
 .price-input input { flex:1; min-width:0; border:0; outline:0; background:none; font:400 16px/20px var(--rotis-web); color:#000; -moz-appearance:textfield; }
 .price-input input::-webkit-outer-spin-button, .price-input input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
 .price-dash { padding-bottom:12px; color:#5a5a5a; }
+
+/* ---- phone grid switch: one or two tiles per row (≤560 px only) ---- */
+.view-toggle { display:none; }
+@media (max-width:560px) {
+  .view-toggle { display:flex; flex:none; }
+  .view-toggle button { display:grid; place-items:center; width:40px; height:44px; padding:0; border:1px solid #9a9a9a; background:#fff; color:#6a6a6a; cursor:pointer; }
+  .view-toggle button + button { border-left:0; }
+  .view-toggle button[aria-pressed="true"] { background:#1c1c1c; border-color:#1c1c1c; color:#fff; }
+  .toolbar-right { gap:8px; }
+  .toolbar .sort select { width:132px; }
+  /* two-up tiles: tighter type, labels drop below the image width */
+  body:not(.grid-1) .card--plp .card-name { font-size:14px; line-height:20px; }
+  body:not(.grid-1) .card--plp .card-labels { display:none; }
+  /* narrow tile: bag + wishlist stack down the right edge so the badge stays clear */
+  body:not(.grid-1) .card--plp .card-actions { flex-direction:column; top:8px; right:8px; gap:8px; }
+  body:not(.grid-1) .card--plp .round { width:40px; height:40px; }
+  body:not(.grid-1) .card--plp .round::before { content:""; position:absolute; inset:-2px; }
+  body:not(.grid-1) .card--plp .badge { top:12px; padding:0 10px 0 12px; letter-spacing:.12em; }
+}

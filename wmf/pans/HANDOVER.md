@@ -42,6 +42,7 @@ Nothing else in the mega menu changes.
 | Change | Current site | New |
 |---|---|---|
 | Pan Finder | Dead button | Bold underlined header link opens a centered three-step modal (cooking style → cooktop → size); completing it applies the catalog facets. Neocom is not connected in this prototype |
+| Phone grid: 1 / 2 columns | One tile per row | **≤ 560 px:** a switch in the toolbar (two square buttons between Filter and Sort, `aria-pressed`) shows one or two tiles per row, using the same tile. **Two per row by default**; the choice is kept for the session (prototype: sessionStorage `wmf.plp.cols`). Switching keeps the product you were looking at in place. Two-up tiles: name 14/20, quality labels hidden, bag + wishlist stack down the right edge (40 px, 44 px hit area) so the corner badge stays clear; variant rows fold extra options into "+N more". Campaign rows still span the full width. Tablet and desktop unchanged, no switch |
 | Mobile scroll rows | Scrollbar / no affordance | Category tiles retain paging arrows. Toolbar chips scroll horizontally; Filter and Sort remain available. Phone layouts place chips on a second row |
 | Category hero image | Image beside the H1 | Removed for now; single-column page head |
 

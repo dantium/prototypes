@@ -768,17 +768,24 @@
      every viewport. Not while searching. Preview: add ?campaign=1 to the URL.
      Placeholder copy and image. */
   var CAMPAIGN = /[?&]campaign=1\b/.test(location.search) ? {
-    eyebrow: 'Campaign', title: 'Gift ideas for every cook', cta: 'Shop gifts', href: '#campaign',
-    img: 'assets/hub/teaser-intense.jpg'
+    // example from the live wmf.com pans PLP (Black Week, Nov 2026)
+    title: 'Up to 40%* off selected highlights', cta: 'Save now',
+    href: 'https://www.wmf.com/de/de/angebote/black-friday-my-wmf.html',
+    img: 'assets/hub/campaign-blackweek-desktop.jpg', imgMobile: 'assets/hub/campaign-blackweek-mobile.jpg',
+    alt: 'Black Week offers: up to 40% off*'
   } : null;
   function gridCols() { return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1 : 1; }
+  var PHONE_MQ = '(max-width: 560px)';
   function campaignHTML(c) {
-    return '<a class="grid-banner" href="' + esc(c.href) + '"><img src="' + esc(c.img) + '" alt="" loading="lazy">' +
-      '<span class="grid-banner-copy"><span class="grid-banner-eyebrow">' + esc(t(c.eyebrow)) + '</span>' +
-      '<h3>' + esc(t(c.title)) + '</h3><span class="grid-banner-cta">' + esc(t(c.cta)) + '</span></span></a>';
+    return '<a class="grid-banner" href="' + esc(c.href) + '">' +
+      '<picture><source media="' + PHONE_MQ + '" srcset="' + esc(c.imgMobile) + '"><img src="' + esc(c.img) + '" alt="' + esc(t(c.alt)) + '" loading="lazy"></picture>' +
+      '<span class="grid-banner-copy"><span class="grid-banner-title">' + esc(t(c.title)) + '</span><span class="grid-banner-cta">' + esc(t(c.cta)) + '</span></span></a>';
   }
-  var bannerCols = 0;
-  window.addEventListener('resize', function () { if (CAMPAIGN && DATA && gridCols() !== bannerCols) renderGrid(); });
+  /* where the campaign tile goes: desktop/tablet = one tile in the 4th slot
+     (as on the live PLP); phones = a full-width row after the 2nd row */
+  function bannerIndex() { return window.matchMedia(PHONE_MQ).matches ? gridCols() * 2 : 3; }
+  var bannerAt = -1;
+  window.addEventListener('resize', function () { if (CAMPAIGN && DATA && bannerIndex() !== bannerAt) renderGrid(); });
 
   /* Phones (≤560 px): one-/two-column switch in the toolbar, same tile in
      both. Two columns by default; the choice is kept for the session. */
@@ -799,7 +806,7 @@
     document.body.classList.toggle('grid-1', n === 1);
     document.querySelectorAll('.view-toggle button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-cols') === n)); });
     if (save) { try { sessionStorage.setItem(COLS_KEY, String(n)); } catch (e) {} }
-    if (grid && DATA) { if (CAMPAIGN && gridCols() !== bannerCols) renderGrid(); else fitOptRows(grid); }
+    if (grid && DATA) { if (CAMPAIGN && bannerIndex() !== bannerAt) renderGrid(); else fitOptRows(grid); }
     if (anchor) {
       var same = anchor.isConnected ? anchor : grid.querySelector('.card[data-id="' + anchor.getAttribute('data-id') + '"]');
       if (same) window.scrollBy(0, same.getBoundingClientRect().top - Math.max(offset, top + 12));
@@ -828,8 +835,8 @@
     if (!grid) return;
     var list = currentList();
     var cards = list.slice(0, shown).map(cardHTML);
-    bannerCols = gridCols();
-    if (CAMPAIGN && !searchQ && cards.length > bannerCols * 2) cards.splice(bannerCols * 2, 0, campaignHTML(CAMPAIGN));
+    bannerAt = bannerIndex();
+    if (CAMPAIGN && !searchQ && cards.length > bannerAt) cards.splice(bannerAt, 0, campaignHTML(CAMPAIGN));
     grid.innerHTML = cards.length ? cards.join('') : noResultsHTML();
     fitOptRows(grid);
     // zero results: strip the page down to the message and its escape routes
@@ -917,6 +924,12 @@
     }, true);
   }
   document.addEventListener('click', function (e) {
+      // phones: tap on the swipeable image row opens the PDP (a swipe fires no click)
+      var trk = e.target.closest && e.target.closest('.card-media .media-track');
+      if (trk && window.matchMedia('(max-width: 900px)').matches) {
+        var lk = trk.parentNode.querySelector('.card-link');
+        if (lk) { location.href = lk.getAttribute('href'); return; }
+      }
       var chip = e.target.closest('.search-chip[data-q]');
       if (chip && grid && grid.contains(chip)) { submitSearch(chip.getAttribute('data-q')); return; }
       var bag = e.target.closest('.add-bag');

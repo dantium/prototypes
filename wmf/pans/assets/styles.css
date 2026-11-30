@@ -455,6 +455,10 @@ body.nav-open .nav-drawer { transform: none; }
 .round svg { display: block; }
 /* whole media area links to the PDP (sits above the hover shot, below the buttons) */
 .card-link { position: absolute; inset: 0; z-index: 2; }
+/* phones/tablets: the overlay link would swallow the swipe, so touches pass
+   through to the image row (a tap on the image still opens the PDP via JS;
+   the link stays in the tab order for keyboard users) */
+@media (max-width: 900px) { .card-link { pointer-events: none; } }
 .card-name a:hover { color: var(--gold-deep); }
 .card-labels { position: absolute; left: 12px; bottom: 13px; display: flex; gap: 7px; flex-wrap: wrap; z-index: 3; }
 .label {
@@ -1400,20 +1404,20 @@ body.plp-dialog-open { overflow:hidden; }
   .stock-dialog-head h2, .finder-dialog .stock-dialog-head h2 { font-size:26px; line-height:32px; }
 }
 
-/* ---- campaign row: never in the grid by default. When a campaign runs it
-   takes a full row of its own after the second product row (all viewports). */
-.grid-banner { grid-column:1 / -1; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:280px; background:#1c1c1c; color:#fff; overflow:hidden; text-decoration:none; }
-.grid-banner img { width:100%; height:100%; object-fit:cover; display:block; }
-.grid-banner-copy { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:12px; padding:32px 40px; }
-.grid-banner-eyebrow { font:400 14px/20px var(--rotis-web); letter-spacing:.04em; text-transform:uppercase; opacity:.8; }
-.grid-banner h3 { margin:0; font:400 28px/34px var(--rotis-web); }
-.grid-banner-cta { margin-top:8px; display:inline-flex; align-items:center; height:44px; padding:0 24px; border-radius:22px; background:#fff; color:#000; font:400 16px/20px var(--rotis-web); }
-.grid-banner:hover .grid-banner-cta { background:#ede3b8; }
-@media (max-width: 700px) {
-  .grid-banner { grid-template-columns:1fr; grid-template-rows:auto; height:auto; }
-  .grid-banner img { aspect-ratio:16 / 9; height:auto; }
-  .grid-banner-copy { padding:20px 16px 24px; }
-  .grid-banner h3 { font-size:22px; line-height:28px; }
+/* ---- campaign tile: never in the grid by default. When a campaign runs
+   (CMS), desktop/tablet show it as one grid tile in the 4th slot (as on the
+   live PLP), stretched to the row height; phones (≤560 px) give it the full
+   grid width after the 2nd row, with the portrait mobile image. ---- */
+.grid-banner { position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-height:100%; overflow:hidden; background:#0b0b10; color:#fff; text-align:center; text-decoration:none; }
+.grid-banner picture, .grid-banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.grid-banner-copy { position:relative; display:flex; flex-direction:column; align-items:center; gap:24px; padding:48px 24px; }
+.grid-banner-title { font:400 16px/24px var(--rotis-web); letter-spacing:.04em; color:#fff; }
+.grid-banner-cta { display:inline-flex; align-items:center; height:44px; padding:0 28px; border-radius:22px; background:#ede3b8; color:#000; font:700 15px/20px var(--rotis-web); letter-spacing:.06em; text-transform:uppercase; }
+.grid-banner:hover .grid-banner-cta { background:#e2d49c; }
+.grid-banner:focus-visible { outline:2px solid #000; outline-offset:3px; }
+@media (max-width:560px) {
+  .grid-banner { grid-column:1 / -1; aspect-ratio:351 / 590; min-height:0; }
+  .grid-banner-copy { padding:32px 16px 40px; }
 }
 
 /* ---- price filter: range slider + editable min/max fields, kept in sync ---- */

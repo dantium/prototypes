@@ -386,10 +386,10 @@ body.pdp .comparison, body.pdp .spec-label { background: #fff; }
 .reviews-login p { margin: 0; font-size: 16px; }
 .gold-pill {
   margin-top: 16px; height: 40px; padding: 0 22px;
-  border: 0; border-radius: 999px; background: #ede3b8; color: #000;
+  border: 0; border-radius: 999px; background: #000; color: #fff; cursor: pointer;
   font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
 }
-.gold-pill:hover { background: #e5d9a4; }
+.gold-pill:hover { background: #262626; }
 
 /* ============================================================
    RECOMMENDATIONS — 2 product slider rows (grey band)

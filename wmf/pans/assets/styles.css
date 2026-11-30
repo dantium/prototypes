@@ -1377,7 +1377,7 @@ body.plp-dialog-open { overflow:hidden; }
 
 /* ---- campaign row: never in the grid by default. When a campaign runs it
    takes a full row of its own after the second product row (all viewports). */
-.grid-banner { grid-column:1 / -1; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); height:280px; background:#1c1c1c; color:#fff; overflow:hidden; text-decoration:none; }
+.grid-banner { grid-column:1 / -1; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:280px; background:#1c1c1c; color:#fff; overflow:hidden; text-decoration:none; }
 .grid-banner img { width:100%; height:100%; object-fit:cover; display:block; }
 .grid-banner-copy { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:12px; padding:32px 40px; }
 .grid-banner-eyebrow { font:400 14px/20px var(--rotis-web); letter-spacing:.04em; text-transform:uppercase; opacity:.8; }
@@ -1385,7 +1385,7 @@ body.plp-dialog-open { overflow:hidden; }
 .grid-banner-cta { margin-top:8px; display:inline-flex; align-items:center; height:44px; padding:0 24px; border-radius:22px; background:#fff; color:#000; font:400 16px/20px var(--rotis-web); }
 .grid-banner:hover .grid-banner-cta { background:#ede3b8; }
 @media (max-width: 700px) {
-  .grid-banner { grid-template-columns:1fr; height:auto; }
+  .grid-banner { grid-template-columns:1fr; grid-template-rows:auto; height:auto; }
   .grid-banner img { aspect-ratio:16 / 9; height:auto; }
   .grid-banner-copy { padding:20px 16px 24px; }
   .grid-banner h3 { font-size:22px; line-height:28px; }

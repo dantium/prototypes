@@ -1338,8 +1338,11 @@
         var on = selected[g.key].indexOf(o.label) >= 0;
         if (!showAll && i >= FACET_LIMIT && !on) return '';
         var n = base.filter(o.test).length;
-        return '<label class="facet' + (!n && !on ? ' facet--off' : '') + '"><input type="checkbox" data-key="' + g.key + '" value="' + esc(o.label) + '"' +
-          (on ? ' checked' : '') + '><span class="box"></span><span class="facet-label">' + esc(t(o.label)) +
+        /* no results with the other selections: stays listed, but disabled
+           (a selected value is never disabled, so it can always be cleared) */
+        var off = !n && !on;
+        return '<label class="facet' + (off ? ' facet--off' : '') + '"><input type="checkbox" data-key="' + g.key + '" value="' + esc(o.label) + '"' +
+          (on ? ' checked' : '') + (off ? ' disabled' : '') + '><span class="box"></span><span class="facet-label">' + esc(t(o.label)) +
           (o.hint ? ' <span class="facet-hint">' + esc(t(o.hint)) + '</span>' : '') +
           ' <span class="facet-count">(' + n + ')</span></span></label>';
       }).join('');
@@ -1442,7 +1445,9 @@
       if (!o) return '';                                   // option not in this catalog — skip
       var on = (selected[qf.key] || []).indexOf(qf.label) >= 0;
       var text = qf.text || t(qf.label);
-      return '<button class="qf-chip' + (on ? ' is-active' : '') + '" type="button"' +
+      var g = FACETS.filter(function (x) { return x.key === qf.key; })[0];
+      var off = !on && !groupBase(g).filter(o.test).length;   // would show nothing: disabled, like the facet
+      return '<button class="qf-chip' + (on ? ' is-active' : '') + '" type="button"' + (off ? ' disabled' : '') +
         ' data-key="' + qf.key + '" data-label="' + esc(qf.label) + '" aria-pressed="' + on + '">' +
         '<span class="qf-text">' + esc(text) + '</span>' +
         (on ? '<span class="qf-x" aria-hidden="true">' + I.xs + '</span>' : '') +

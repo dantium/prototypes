@@ -369,7 +369,11 @@ body.nav-open .nav-drawer { transform: none; }
 .facet input:checked ~ .facet-label { color: #000; }
 .facet-hint { color: #8a8a8a; font-weight: 300; }
 .facet-count { color: #8a8a8a; font-weight: 300; }
-.facet--off { opacity: .45; }   /* option would return no results right now */
+/* option would return no results with the other selections: still listed, but disabled */
+.facet--off { cursor: default; color: #8a8a8a; }
+.facet--off .box { border-color: #d6d6d6; background: #f4f4f4; }
+.facet--off:hover .box { border-color: #d6d6d6; }
+.facet--off .facet-label, .facet--off .facet-hint, .facet--off .facet-count { color: #8a8a8a; }
 .facet-more {
   display: block; margin-top: 6px; padding: 4px 0;
   background: none; border: 0; font-family: inherit;
@@ -1430,3 +1434,6 @@ body.plp-dialog-open { overflow:hidden; }
   body:not(.grid-1) .card--plp .round::before { content:""; position:absolute; inset:-2px; }
   body:not(.grid-1) .card--plp .badge { top:12px; padding:0 10px 0 12px; letter-spacing:.12em; }
 }
+
+/* quick chip that would show no results: disabled like the facet value */
+.qf-chip:disabled { border-color:#d6d6d6; color:#9a9a9a; background:#fff; cursor:default; }

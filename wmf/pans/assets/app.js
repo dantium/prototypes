@@ -185,7 +185,8 @@
         '</div>' +
         '<div class="header-nav"><nav>' +
           MENU.nav.map(function (n, i) {
-            var active = n.label === 'PANS' && PAGE.kind !== 'home';
+            // top-level item for the current page: Pots on the pots PLP, Pans on the other pan pages and the PDP
+            var active = PAGE.kind !== 'home' && String(n.label).toUpperCase() === (PAGE.category === 'pots' ? 'POTS' : 'PANS');
             return '<button class="nav-item' + (active ? ' active' : '') + '" data-mi="n:' + i + '">' + esc(t(n.label)) + '</button>';
           }).join('') +
         '</nav><div style="display:flex;gap:26px">' +

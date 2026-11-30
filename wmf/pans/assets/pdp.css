@@ -285,7 +285,9 @@ a.opt-item-rating:hover span:last-child { text-decoration: underline; }
 .bb-wish, .bb-acc-add { flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; }
 .bb-wish img, .bb-acc-add img { display: block; }
 .bb-wish:hover img, .bb-acc-add:hover img { filter: brightness(.93); }
-.bb-wish.on img { filter: invert(14%) sepia(80%) saturate(4000%) hue-rotate(350deg); }
+.bb-wish svg { display: block; }
+.bb-wish:hover svg circle { fill: #f4f4f4; }
+.bb-wish.on .wish-heart { fill: #000; }   /* saved: filled black, same as the tile heart */
 
 .bb-h { margin: 0; font-size: 16px; line-height: 20px; font-weight: 700; letter-spacing: .16px; color: #000; }
 .bb-acc-block { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }

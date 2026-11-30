@@ -67,7 +67,8 @@
     truck: '<img src="' + V2 + 'delivery.svg" width="20" height="15" alt="">',
     pin: '<img src="' + V2 + 'location.svg" width="13" height="18" alt="">',
     dot: '<img src="' + V2 + 'stock-dot.svg" width="8" height="8" alt="">',
-    wish: '<img src="' + V2 + 'wish-btn.svg" width="56" height="56" alt="">',
+    // inline (was wish-btn.svg) so the saved state can fill the heart black, as on the tiles
+    wish: '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27.5" fill="#fff" stroke="#000"/><path class="wish-heart" d="M27.9983 21.6561C27.8513 20.8585 26.9555 17.4474 23.8337 16.6862C20.712 15.925 17.7056 18.8176 16.8687 21.5149C15.5306 25.8482 18.632 30.1959 21.3443 33.3577C22.5873 34.8033 23.9316 36.1631 25.3675 37.4274C26.1664 38.1924 27.0486 38.8701 27.9983 39.4484C28.9506 38.87 29.8341 38.1904 30.6325 37.4218C32.0682 36.1594 33.4125 34.8014 34.6557 33.3577C37.3703 30.2014 40.4694 25.8559 39.1313 21.5193C38.2989 18.8176 35.3038 15.9206 32.1663 16.6862C29.0287 17.4518 28.1476 20.8574 27.9983 21.6561Z" stroke="#000" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     cart: '<img src="' + V2 + 'cart-btn.svg" width="56" height="56" alt="">',
     chevDown: '<img src="' + V2 + 'arrow-down.svg" width="16" height="16" alt="">'
   };
@@ -456,7 +457,10 @@
       h += '<div class="bb-purchase">';
       h += '<div class="bb-cta-row">' +
         '<button class="bb-cta" data-act="add"' + (v.stock ? '' : ' disabled') + '>' + (v.stock ? t('Add to cart') : t('Out of stock')) + '</button>' +
-        '<button class="bb-wish" data-act="wish" aria-label="' + esc(t('Add to wishlist')) + '">' + ICONS.wish + '</button></div>';
+        (function () {
+          var onW = !!(window.WMFUI && window.WMFUI.isWished(p.id));
+          return '<button class="bb-wish' + (onW ? ' on' : '') + '" data-act="wish" data-wish-id="' + p.id + '" aria-pressed="' + onW + '" aria-label="' + esc(t(onW ? 'Remove from wishlist' : 'Add to wishlist')) + '">' + ICONS.wish + '</button></div>';
+        })();
 
       var adv = loc(info, 'advantages');
       if (isBundle && adv && adv.length) {
@@ -609,6 +613,8 @@
         bumpCart();
         act.classList.add('added'); act.textContent = t('Added ✓');
         setTimeout(function () { act.classList.remove('added'); act.textContent = t('Add to cart'); }, 1400);
+        var vA = p.variants[sel];
+        if (window.WMFUI) window.WMFUI.cartToast({ name: p.brand + ' ' + nameOf(p), img: img(curSku()), detail: p.sizes && p.sizes.length > 1 ? t(vA.size) : '' });
       }
       else if (a === 'colors-toggle') {
         colorsOpen = !colorsOpen;
@@ -617,7 +623,13 @@
         if (tg) tg.focus();
       }
       else if (a === 'acc-add') { bumpCart(); }
-      else if (a === 'wish') { act.classList.toggle('on'); }
+      else if (a === 'wish') {
+        if (!window.WMFUI) { act.classList.toggle('on'); return; }
+        var onW = !window.WMFUI.isWished(p.id);
+        window.WMFUI.setWish(p.id, onW);
+        if (onW) window.WMFUI.wishToast(p.id, { name: p.brand + ' ' + nameOf(p), img: img(curSku()) });
+        else window.WMFUI.closeToast();
+      }
       else if (a === 'reviews') { e.preventDefault(); openAcc('accReviews', true); }
       else if (a === 'size-guide') { e.preventDefault(); openModal(sizeGuideHTML()); }
       else if (a === 'club-info') { openModal(clubHTML()); }

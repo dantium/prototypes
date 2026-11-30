@@ -177,7 +177,7 @@
           '</div>' +
           '<a class="header-logo" href="index.html" aria-label="WMF home">' + WMF_LOGO + '</a>' +
           '<div class="header-right">' +
-            '<button class="icon-btn" aria-label="Wishlist">' + I.heart + '</button>' +
+            '<a class="icon-btn" href="#wishlist" aria-label="' + t('Wishlist') + '">' + I.heart + '<span class="cart-count" id="wishCount" hidden></span></a>' +
             '<button class="icon-btn" aria-label="Stores">' + I.pin + '</button>' +
             '<button class="icon-btn" aria-label="Account">' + I.user + '</button>' +
             '<button class="icon-btn" aria-label="Basket">' + I.bag + '<span class="cart-count" id="cartCount" hidden></span></button>' +
@@ -399,6 +399,9 @@
   /* tile icon buttons: bag and heart drawn on the same 24px grid, same
      1.5 stroke, optically centred in the 44px circle */
   var BAG_S = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.5h13.6l1 12H4.2l1-12Z"/><path d="M8.75 8.5V7a3.25 3.25 0 0 1 6.5 0v1.5"/></svg>';
+  /* tile "add to cart": the header bag plus a "+" inside, so it reads as
+     add, not open the cart (the header bag stays as it is) */
+  var BAG_ADD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.5h13.6l1 12H4.2l1-12Z"/><path d="M8.75 8.5V7a3.25 3.25 0 0 1 6.5 0v1.5"/><path d="M12 11.75v5.5M9.25 14.5h5.5"/></svg>';
 
   /* ---- session cart + back-in-stock notify (UX-study #8 / #18) ----
      Quantities live in sessionStorage so tiles, the header badge and the
@@ -562,7 +565,7 @@
         '<img class="pan-inuse" src="assets/inuse.jpg" alt="" aria-hidden="true"></div>' + badgeFor(v) +
         '<a class="card-link" href="' + pdpHref + '" aria-label="' + esc(p.brand + ' ' + nameOf(p)) + '"></a>' +
         '<div class="card-actions">' +
-        (v.stock ? '<button class="round add-bag" aria-label="' + t('Add to basket') + '">' + BAG_S +
+        (v.stock ? '<button class="round add-bag" aria-label="' + t('Add to basket') + '">' + BAG_ADD +
           ((CART[p.id] || 0) ? '<span class="cart-count">' + CART[p.id] + '</span>' : '') + '</button>' : '') +
         wishBtnHTML(p) + '</div>' +
         (labels ? '<div class="card-labels">' + labels + '</div>' : '') + cardAwardHTML(p) + '</div>' +
@@ -924,6 +927,8 @@
         hitB.card.outerHTML = cardHTML(hitB.p);
         var updatedBag = document.querySelector('.card[data-id="' + hitB.p.id + '"] .add-bag');
         if (updatedBag) updatedBag.focus({ preventScroll: true });
+        var vB = variantOf(hitB.p);
+        cartToast({ name: hitB.p.brand + ' ' + nameOf(hitB.p), img: img(vB.sku), detail: vB.size && hitB.p.sizes.length > 1 ? t(vB.size) : '' });
         return;
       }
       var notify = e.target.closest('.notify-link');
@@ -934,11 +939,10 @@
       var wish = e.target.closest('.card-wishlist');
       if (wish) {
         var hitW = cardProduct(wish); if (!hitW) return;
-        var wi = WISH.indexOf(hitW.p.id), on = wi < 0;
-        if (on) WISH.push(hitW.p.id); else WISH.splice(wi, 1);
-        saveStore(WISH_STORE, WISH);
-        wish.setAttribute('aria-pressed', on);
-        wish.setAttribute('aria-label', t(on ? 'Remove from wishlist' : 'Add to wishlist'));
+        var onW = WISH.indexOf(hitW.p.id) < 0;
+        setWish(hitW.p.id, onW);
+        if (onW) wishToast(hitW.p.id, { name: hitW.p.brand + ' ' + nameOf(hitW.p), img: img(variantOf(hitW.p).sku) });
+        else closeToast();
         return;
       }
       // colour swatch: colours are sibling products on the live shop — swap the tile
@@ -1896,6 +1900,82 @@
     shown = PAGE_SIZE; renderGrid();
   }
 
+  /* ---- Wishlist: one store for tiles, PDP and the header count ---- */
+  function updateWishBadge() {
+    var el = document.getElementById('wishCount'); if (!el) return;
+    el.textContent = WISH.length; el.hidden = !WISH.length;
+    var a = el.parentNode; if (a) a.setAttribute('aria-label', t('Wishlist') + (WISH.length ? ' (' + WISH.length + ')' : ''));
+  }
+  function setWish(id, on) {
+    var i = WISH.indexOf(id);
+    if (on && i < 0) WISH.push(id); else if (!on && i >= 0) WISH.splice(i, 1);
+    saveStore(WISH_STORE, WISH); updateWishBadge();
+    document.querySelectorAll('.card[data-id="' + id + '"] .card-wishlist').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'Remove from wishlist' : 'Add to wishlist'));
+    });
+    document.querySelectorAll('[data-wish-id="' + id + '"]').forEach(function (b) {
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', t(on ? 'Remove from wishlist' : 'Add to wishlist'));
+    });
+  }
+
+  /* ---- Toast: confirms "added to cart" / "saved to wishlist" with a
+     shortcut to the cart or wishlist (and Undo for the wishlist). Bottom
+     right on desktop, bottom of the screen on phones. Polite live region,
+     no focus move; closes after 5 s, paused while hovered or focused. ---- */
+  var toastEl = null, toastTimer = null, TOAST_MS = 5000;
+  function closeToast() {
+    clearTimeout(toastTimer);
+    if (toastEl) { toastEl.classList.remove('show'); toastEl.setAttribute('aria-hidden', 'true'); }
+  }
+  function armToast() { clearTimeout(toastTimer); toastTimer = setTimeout(closeToast, TOAST_MS); }
+  function showToast(o) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+      ['mouseenter', 'focusin'].forEach(function (ev) { toastEl.addEventListener(ev, function () { clearTimeout(toastTimer); }); });
+      toastEl.addEventListener('mouseleave', function () { if (!toastEl.contains(document.activeElement)) armToast(); });
+      toastEl.addEventListener('focusout', function (e) { if (!toastEl.contains(e.relatedTarget)) armToast(); });
+      toastEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeToast(); });
+      toastEl.addEventListener('click', function (e) {
+        if (e.target.closest('.toast-close')) { closeToast(); return; }
+        var b = e.target.closest('[data-toast-act]');
+        if (b && toastEl._acts && toastEl._acts[+b.getAttribute('data-toast-act')]) toastEl._acts[+b.getAttribute('data-toast-act')]();
+      });
+    }
+    toastEl._acts = [];
+    var acts = (o.actions || []).map(function (a, i) {
+      if (a.href) return '<a class="toast-act" href="' + esc(a.href) + '">' + esc(a.label) + '</a>';
+      toastEl._acts[i] = a.onClick;
+      return '<button class="toast-act" type="button" data-toast-act="' + i + '">' + esc(a.label) + '</button>';
+    }).join('');
+    toastEl.innerHTML =
+      (o.img ? '<img class="toast-img" src="' + esc(o.img) + '" alt="">' : '<span class="toast-ok" aria-hidden="true">✓</span>') +
+      '<div class="toast-body"><p class="toast-msg">' + esc(o.msg) + '</p>' +
+        (o.name ? '<p class="toast-name">' + esc(o.name) + (o.detail ? ' · ' + esc(o.detail) : '') + '</p>' : '') +
+        (acts ? '<div class="toast-acts">' + acts + '</div>' : '') +
+        (o.note ? '<p class="toast-note">' + o.note + '</p>' : '') +
+      '</div>' +
+      '<button class="toast-close" type="button" aria-label="' + t('Close') + '">×</button>';
+    toastEl.removeAttribute('aria-hidden');
+    toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show');
+    armToast();
+  }
+  function cartToast(item) {
+    showToast({ msg: t('Added to your cart'), name: item.name, detail: item.detail, img: item.img,
+      actions: [{ label: t('View cart'), href: '#cart' }] });
+  }
+  function wishToast(id, item) {
+    showToast({ msg: t('Saved to your wishlist'), name: item.name, img: item.img,
+      actions: [{ label: t('View wishlist'), href: '#wishlist' }, { label: t('Undo'), onClick: function () {
+        setWish(id, false);
+        showToast({ msg: t('Removed from your wishlist'), name: item.name, img: item.img });
+      } }],
+      // guests only (the prototype has no sign-in): replaces the old flyout note
+      note: t('Sign in to keep your wishlist on every device.') + ' <a href="#login">' + t('Sign in') + '</a>' });
+  }
+
   /* ---- Data tables: tables with more than two columns stack on phones.
      Each value cell gets its column name as data-label, so CSS can show
      attribute | value pairs under the row heading. ---- */
@@ -1946,7 +2026,7 @@
   }
   var clampTimer;
   window.addEventListener('resize', function () { clearTimeout(clampTimer); clampTimer = setTimeout(function () { clampReviews(); }, 150); });
-  window.WMFUI = { labelTables: labelTables, clampReviews: clampReviews };
+  window.WMFUI = { labelTables: labelTables, clampReviews: clampReviews, cartToast: cartToast, wishToast: wishToast, setWish: setWish, isWished: function (id) { return WISH.indexOf(id) >= 0; }, closeToast: closeToast };
 
   /* ============================================================
      BOOT
@@ -1960,6 +2040,7 @@
         if (m && m.nav) MENU = m;
         renderChrome();
         updateCartBadge();
+        updateWishBadge();
         updateHeaderSearch();
         bindSearch();
       });

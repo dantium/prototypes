@@ -1476,3 +1476,31 @@ body.plp-dialog-open { overflow:hidden; }
 .review-more { display:inline-block; margin-top:6px; padding:0; border:0; background:none; color:#000; font:700 14px/20px var(--rotis-web); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .review-more:hover { color:var(--muted); }
 .review-more:focus-visible { outline:2px solid #000; outline-offset:2px; }
+
+/* ---- Toast: "Added to your cart" / "Saved to your wishlist" ----
+   Bottom right on desktop, across the bottom on phones. White card like the
+   popovers; thumbnail, message, product, bold underlined actions, ×. */
+.toast {
+  position:fixed; right:24px; bottom:24px; z-index:300; width:380px; max-width:calc(100vw - 32px);
+  display:flex; align-items:flex-start; gap:14px; padding:16px 44px 16px 16px;
+  background:#fff; border:1px solid #c2c2c2; box-shadow:0 8px 24px rgba(0,0,0,.16); color:#000;
+  font-family:var(--rotis-web);
+  opacity:0; transform:translateY(12px); visibility:hidden; transition:opacity .2s, transform .2s, visibility 0s .2s;
+}
+.toast.show { opacity:1; transform:none; visibility:visible; transition:opacity .2s, transform .2s; }
+.toast-img { flex:none; width:56px; height:56px; object-fit:contain; background:#fff; border:1px solid #ececec; }
+.toast-ok { flex:none; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:#ede3b8; font:700 16px/1 var(--rotis-web); }
+.toast-body { min-width:0; display:flex; flex-direction:column; gap:2px; }
+.toast-msg { margin:0; font:700 16px/22px var(--rotis-web); }
+.toast-name { margin:0; font:400 14px/20px var(--rotis-web); color:#5e5e5e; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.toast-acts { display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:8px; }
+.toast-act { padding:0; border:0; background:none; color:#000; font:700 14px/20px var(--rotis-web); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.toast-act:hover { color:var(--muted); }
+.toast-note { margin:10px 0 0; padding-top:10px; border-top:1px solid #ececec; font:400 13px/18px var(--rotis-web); color:#5e5e5e; }
+.toast-note a { color:#000; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+.toast-close { position:absolute; top:4px; right:4px; width:40px; height:40px; display:grid; place-items:center; padding:0; border:0; background:none; color:#000; font:400 24px/1 var(--rotis-web); cursor:pointer; }
+.toast :focus-visible { outline:2px solid #000; outline-offset:2px; }
+@media (max-width:700px) {
+  .toast { left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); width:auto; max-width:none; }
+}
+@media (prefers-reduced-motion: reduce) { .toast, .toast.show { transition:none; transform:none; } }

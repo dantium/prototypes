@@ -364,10 +364,9 @@ body.pdp .comparison, body.pdp .spec-label { background: #fff; }
 .scope-list li { padding: 4px 0; }
 .tech-group { margin: 18px 0 6px; font-size: 16px; font-weight: 700; }
 .tech-group:first-child { margin-top: 0; }
-.tech-table { display: grid; grid-template-columns: 220px minmax(0, 1fr); margin: 0; max-width: 900px; }
-.tech-table dt, .tech-table dd { margin: 0; padding: 9px 2px; border-top: 1px solid #e6e6e6; font-size: 14px; line-height: 21px; }
-.tech-table dt { font-weight: 700; }
-.tech-table dt:first-of-type, .tech-table dt:first-of-type + dd { border-top: 0; }
+/* technical data uses the shared data table (.hub-table in styles.css) */
+.tech-table { margin: 0; max-width: 900px; }
+.tech-table tbody th { width: 220px; }
 .doc-link { display: inline-flex; align-items: center; gap: 9px; margin: 4px 22px 4px 0; font-size: 14px; text-decoration: underline; }
 
 /* reviews (inside the Reviews accordion) */
@@ -436,15 +435,10 @@ body.pdp .comparison, body.pdp .spec-label { background: #fff; }
 .ph-step { margin: 18px 0 6px; font-size: 16px; line-height: 24px; }
 .ph-now { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .ph-low { margin: 0 0 22px; font-size: 16px; color: var(--pdp-sub); display: flex; gap: 10px; }
-.sg-table { margin: 18px 0 4px; border-top: 1px solid #e6e6e6; }
-.sg-row {
-  display: grid; grid-template-columns: 92px 118px minmax(0, 1fr); gap: 10px;
-  padding: 11px 2px; border-bottom: 1px solid #e6e6e6; font-size: 14px; align-items: baseline;
-}
-.sg-row.head { font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #8a8a8a; }
-.sg-row b { font-weight: 500; white-space: nowrap; }
-.sg-row .tick { color: var(--stock); margin-left: 5px; }
-.sg-row.dim { color: #9a9a96; }
+/* size guide uses the shared data table (.hub-table); stacks on phones */
+.sg-table { margin: 18px 0 4px; }
+.sg-table tbody th { width: 92px; white-space: nowrap; }
+.sg-table .tick { color: var(--stock); margin-left: 5px; }
 
 /* ============================================================
    FULLSCREEN LIGHTBOX  (gallery zoom, like the live shop)
@@ -494,7 +488,7 @@ body.pdp .comparison, body.pdp .spec-label { background: #fff; }
   .feat h3 { margin-top: 16px; }
   .pdp-longdesc h2 { font-size: 22px; }
   .pdp-details .compare-section { padding-top: 48px; }
-  .tech-table { grid-template-columns: 140px minmax(0, 1fr); }
+  .tech-table tbody th { width: 40%; }
   .xsell { padding-top: 40px; }
   .xs-track .card, .acc-card { width: 240px; }
 }

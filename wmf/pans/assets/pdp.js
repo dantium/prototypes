@@ -699,12 +699,12 @@
       var isSet = !p.sizes.some(function (s) { return /^\d+\s*cm$/i.test(s); });
       var rows = SIZE_GUIDE.map(function (r) {
         var has = p.sizes.indexOf(r.size) >= 0;
-        return '<div class="sg-row' + (has ? '' : ' dim') + '"><b>' + r.size +
-          (has ? '<span class="tick">✓</span>' : '') + '</b><span>' + t(r.serves) + '</span><span>' + t(r.use) + '</span></div>';
+        return '<tr' + (has ? '' : ' class="is-dim"') + '><th scope="row">' + r.size +
+          (has ? '<span class="tick" aria-label="' + t('Available') + '">✓</span>' : '') + '</th><td data-label="' + t('Serves') + '">' + t(r.serves) + '</td><td data-label="' + t('Typical use') + '">' + t(r.use) + '</td></tr>';
       }).join('');
       return '<h3>' + t('Size Guide') + '</h3>' +
         '<p class="pm-note">' + t('Frying pan sizes are measured across the top rim — the usable cooking surface is roughly 4 cm smaller. When in doubt, size up: food browns better with room around it.') + '</p>' +
-        '<div class="sg-table"><div class="sg-row head"><span>' + t('Size') + '</span><span>' + t('Serves') + '</span><span>' + t('Typical use') + '</span></div>' + rows + '</div>' +
+        '<table class="hub-table hub-table--stack sg-table"><thead><tr><th scope="col">' + t('Size') + '</th><th scope="col">' + t('Serves') + '</th><th scope="col">' + t('Typical use') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '<p class="pm-note">' + esc(isSet
           ? t('The %name combines the most-used sizes in one set (%sizes).').replace('%name', nameOf(p)).replace('%sizes', p.sizes.map(function (x) { return t(x); }).join(', '))
           : t('The %name is available in %sizes — ticked above.').replace('%name', nameOf(p)).replace('%sizes', p.sizes.join(lang === 'de' ? ' und ' : ' and '))) + '</p>';
@@ -807,9 +807,10 @@
           var text = (lang === 'de' ? r.text_de : r.text) || '';
           return '<article class="review">' + starsHTML(r.stars || 0) +
             '<div class="review-meta"><span class="review-name">' + esc(r.name) + '</span><span class="review-date">' + esc(r.date) + '</span></div>' +
-            '<h4>' + esc(title) + '</h4><p>' + esc(text) + '</p></article>';
+            '<h4>' + esc(title) + '</h4><p class="review-text">' + esc(text) + '</p></article>';
         }).join('') +
         (p.reviews > revs.length ? '<div class="reviews-more"><button class="btn-outline">' + t('Show more +') + '</button></div>' : '');
+        if (window.WMFUI) requestAnimationFrame(function () { window.WMFUI.clampReviews(list); });
       } else {
         list.innerHTML = '<p class="reviews-none">' + t('No reviews yet — be the first to review this product.') + '</p>';
       }
@@ -817,9 +818,10 @@
 
     /* ---------- technical data (a bundle lists one group per item) ---------- */
     function techRows(rows) {
-      return '<dl class="tech-table">' + rows.filter(function (r) { return r[1]; }).map(function (r) {
-        return '<dt>' + esc(t(r[0])) + '</dt><dd>' + esc(r[1]) + '</dd>';
-      }).join('') + '</dl>';
+      // shared data-table style (same as the PLP guide tables): attribute | value
+      return '<table class="hub-table tech-table"><tbody>' + rows.filter(function (r) { return r[1]; }).map(function (r) {
+        return '<tr><th scope="row">' + esc(t(r[0])) + '</th><td>' + esc(r[1]) + '</td></tr>';
+      }).join('') + '</tbody></table>';
     }
     function renderTech() {
       var tech = document.getElementById('techData'); if (!tech) return;

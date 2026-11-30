@@ -1461,12 +1461,21 @@
      via CSS) only for the directions with off-screen content. */
   var HS_UPDATERS = [];
   function updateHScrolls() { HS_UPDATERS.forEach(function (f) { f(); }); }
-  function setupHScroll(scroller, mod) {
+  function setupHScroll(scroller, mod, progress) {
     if (!scroller || scroller._hs) return;
     var wrap = document.createElement('div');
     wrap.className = 'hscroll' + (mod ? ' hscroll--' + mod : '');
     scroller.parentNode.insertBefore(wrap, scroller);
     wrap.appendChild(scroller);
+    // DS "Slider" indicator (Variant=default): 2 px black bar on a light track
+    var bar = null;
+    if (progress) {
+      var track = document.createElement('div');
+      track.className = 'ds-progress'; track.setAttribute('aria-hidden', 'true');
+      track.innerHTML = '<span></span>';
+      wrap.parentNode.insertBefore(track, wrap.nextSibling);
+      bar = track;
+    }
     [-1, 1].forEach(function (dir) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -1483,6 +1492,13 @@
       var max = scroller.scrollWidth - scroller.clientWidth;
       wrap.classList.toggle('has-prev', scroller.scrollLeft > 2);
       wrap.classList.toggle('has-next', max > 4 && scroller.scrollLeft < max - 2);
+      if (bar) {
+        bar.hidden = max <= 4;
+        var w = scroller.clientWidth / scroller.scrollWidth;
+        var span = bar.firstChild;
+        span.style.width = (w * 100) + '%';
+        span.style.left = (max > 0 ? scroller.scrollLeft / max * (1 - w) * 100 : 0) + '%';
+      }
     };
     scroller.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
@@ -1880,6 +1896,58 @@
     shown = PAGE_SIZE; renderGrid();
   }
 
+  /* ---- Data tables: tables with more than two columns stack on phones.
+     Each value cell gets its column name as data-label, so CSS can show
+     attribute | value pairs under the row heading. ---- */
+  function labelTables(root) {
+    (root || document).querySelectorAll('table.hub-table').forEach(function (tb) {
+      var heads = Array.prototype.map.call(tb.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      if (heads.length <= 2) { tb.classList.remove('hub-table--stack'); return; }
+      tb.classList.add('hub-table--stack');
+      tb.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (cell, i) { if (cell.tagName === 'TD') cell.setAttribute('data-label', heads[i] || ''); });
+      });
+    });
+  }
+
+  /* ---- Long reviews: clamp to 5 lines (4 on phones) with an inline
+     "Read more" / "Show less". The button only appears when the text is
+     actually cut off; the full text stays in the page for SEO. ---- */
+  function clampReviews(root) {
+    (root || document).querySelectorAll('.review-text').forEach(function (el) {
+      if (el._clampDone && !el.classList.contains('is-clamped')) return;   // expanded by the reader
+      el.classList.add('is-clamped');
+      // inside a closed accordion: measure once it becomes visible
+      if (!el.clientHeight) {
+        if (window.ResizeObserver && !el._clampRO) {
+          el._clampRO = new ResizeObserver(function () {
+            if (!el.clientHeight) return;
+            el._clampRO.disconnect(); el._clampRO = null; clampReviews(el.parentNode);
+          });
+          el._clampRO.observe(el);
+        }
+        return;
+      }
+      var cut = el.scrollHeight > el.clientHeight + 2;
+      var btn = el.nextElementSibling && el.nextElementSibling.classList.contains('review-more') ? el.nextElementSibling : null;
+      if (cut && !btn) {
+        btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'review-more'; btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = t('Read more');
+        btn.addEventListener('click', function () {
+          var open = el.classList.toggle('is-clamped') === false;
+          btn.setAttribute('aria-expanded', String(open));
+          btn.textContent = t(open ? 'Show less' : 'Read more');
+        });
+        el.parentNode.insertBefore(btn, el.nextSibling);
+      } else if (!cut && btn) { btn.remove(); el.classList.remove('is-clamped'); }
+      el._clampDone = true;
+    });
+  }
+  var clampTimer;
+  window.addEventListener('resize', function () { clearTimeout(clampTimer); clampTimer = setTimeout(function () { clampReviews(); }, 150); });
+  window.WMFUI = { labelTables: labelTables, clampReviews: clampReviews };
+
   /* ============================================================
      BOOT
      ============================================================ */
@@ -1901,7 +1969,13 @@
 
     // paging arrows for the horizontally scrolling rows (mobile)
     setupHScroll(document.querySelector('.catnav-track'), 'cats');
-    setupHScroll(document.querySelector('.hub-recipe-row'), 'recipes');
+    // DS slider (arrows on desktop, swipe + progress bar on phones) for every
+    // editorial card row: chooser teasers, surface tips and recipes
+    setupHScroll(document.querySelector('.hub-teasers'), 'slider', true);
+    setupHScroll(document.querySelector('.hub-benefits'), 'slider', true);
+    setupHScroll(document.querySelector('.hub-recipe-row'), 'recipes hscroll--slider', true);
+    labelTables();
+    clampReviews();
     var toolbar = document.querySelector('.toolbar');
     if (toolbar) {
       var setToolbarHeight = function () { document.documentElement.style.setProperty('--plp-toolbar-height', toolbar.offsetHeight + 'px'); };

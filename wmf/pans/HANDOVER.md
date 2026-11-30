@@ -54,6 +54,52 @@ Nothing else in the mega menu changes.
 | Add to cart | Updates header only | Also drives the shared cart state behind the tile + header badges |
 | Colour | Colour picker in the buy box | Unchanged — PDP picker drives packshot / price / SKU; pan PLP cards show size choices; the existing Pots colour swatches remain available and the PDP retains its colour picker |
 
+## Category page content hub — pans is the modular reference
+
+The editorial area under the product grid is a fixed sequence of modules. Every category page uses the same order; a module with no content for that category is left out (nothing renders, no empty heading). Hidden while searching.
+
+| # | Module | Required? | Content / source | Leave out when |
+|---|---|---|---|---|
+| 1 | Chooser (DS PageBuilder **Slider Teaser**, 3 routing cards) | Optional | 3 cooking styles or sub-ranges; each button sets a filter or links a sub-category | The category has no meaningful split (fewer than 3 routes) |
+| 2 | Category story (brand module, see below) | Optional | One CMS block per top-level category | No block for the category |
+| 3 | Reviews (quote slider, DS **Slider** glider-dots indicator) | Optional | 3–6 real reviews, 4★+, with title, from products in the category; each links to its PDP | Fewer than 3 qualifying reviews |
+| 4 | Guide + shop-by tables | **Required** | Buying-guide copy (static HTML for SEO / AI search) in sections, each with an optional picture and a data table whose row names link to a category or set a filter | — |
+| 5 | FAQ (DS PageBuilder **FAQ**) | **Required** | 4–8 questions; the same Q&A goes into `FAQPage` JSON-LD | — |
+| 6 | Tips (DS PageBuilder **Benefit Slider**) | Optional | Care / use tips per surface or material, each with a "Show … pans" link | No category-specific advice |
+| 7 | Recipes (DS slider, see below) | Optional | 4–8 wmf.com recipes tagged for the category (image, time, title, link) | Fewer than 4 tagged recipes |
+| 8 | Exit ("Still not sure?" → Pan Finder) | Optional | Finder entry point | No finder for the category |
+
+### Data tables (one style everywhere)
+
+Applies to the guide tables on category pages and to **Technical data** and the **Size guide** on the PDP (`.hub-table`).
+
+| Part | Spec |
+|---|---|
+| Type | WMF Rotis Web 16/24 (phones 14/20), black |
+| Header row | Bold, black 1 px rule underneath; no rule above |
+| Body rows | Light 1 px rule (`rgba(0,0,0,.14)`) under every row; cell padding 12 px top/bottom, 16 px between columns (phones 10 / 12) |
+| First column | The attribute: bold, 30 % wide (phones 40 %). Group rows (e.g. Uncoated / Coated) in 13/16 bold caps |
+| Two-column tables on phones | Stay attribute \| value side by side |
+| Wider tables on phones | Each row stacks: the row name as a heading, then attribute \| value pairs labelled with the column names (prototype: `labelTables()` writes `data-label`). Size guide and the "Range" guide table use this |
+| Unavailable rows | Greyed out (size guide: sizes this product doesn't come in); available sizes get a green tick |
+
+The PLP range comparison (#10–12) is on hold and keeps its own layout.
+
+### Sliders (editorial card rows)
+
+Chooser, tips and recipes all use the DS slider behaviour (prototype: `setupHScroll(…, true)`):
+- **Desktop:** cards side by side; when the row overflows, the DS carousel buttons (45 px `#53555a` circle) sit on the image centre at each end and only show when there is more to see in that direction.
+- **Phones:** swipe, no arrows, cards 78 % wide so the next one peeks in.
+- **Indicator:** DS **Slider** (Variant=default): 2 px black bar on a `#e7e7e7` track, half the module width (max 400 px), 24 px under the cards (16 px on phones). Hidden when nothing overflows.
+- The reviews slider keeps the DS **Slider** glider-dots variant (one review per view).
+
+### Long reviews
+
+Applies to the PDP review list and the category page review slider (`.review-text`, prototype: `clampReviews()`):
+- Show **5 lines on desktop, 4 on phones**, ending in an ellipsis, then a bold underlined **Read more**; it expands in place and becomes **Show less**. The button (with `aria-expanded`) only appears when the text is actually cut off.
+- The full text is always in the HTML (SEO, screen readers); only the display is clamped.
+- Inside a closed accordion the check waits until the accordion opens.
+
 ## Category story (brand module) — PLP + PDP
 
 One CMS block per top-level category (pans now; pots, knives later), rendered by the same component on the category page, its sub-categories (frying pans, woks ...) and every PDP in it. No block → nothing renders. Prototype: `STORIES` / `STORY_PARENT` / `renderStory` in `assets/app.js`.

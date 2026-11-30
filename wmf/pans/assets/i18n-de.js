@@ -371,6 +371,7 @@ window.WMF_I18N_DE = {
   'All cooktops': 'Alle Herdarten',
   'Suitable for': 'Geeignet für',
   'SAMPLE': 'MUSTER',
+  'Available': 'Verfügbar',
   'Products per row': 'Produkte pro Zeile',
   'One per row': 'Eins pro Zeile',
   'Two per row': 'Zwei pro Zeile',

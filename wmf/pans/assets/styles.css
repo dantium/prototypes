@@ -1276,12 +1276,32 @@ body.plp-dialog-open { overflow:hidden; }
 .hub-inline-link:hover { color:var(--muted); }
 .hub-inline-link:focus-visible { outline:2px solid #000; outline-offset:2px; }
 .hub-row-name { font:700 16px/24px var(--rotis-web); color:#000; }
-/* group rows inside a guide table (Uncoated / Coated) */
-.hub-table .hub-table-group th { width:auto; padding:24px 0 8px; border-bottom:1px solid var(--rule); font:700 13px/16px var(--rotis-web); letter-spacing:.08em; text-transform:uppercase; color:#000; }
-.hub-table { width:100%; margin-top:12px; border-collapse:collapse; font:400 16px/24px var(--rotis-web); }
-.hub-table th, .hub-table td { padding:10px 16px 10px 0; border-bottom:1px solid var(--rule); text-align:left; vertical-align:top; }
-.hub-table thead th { border-bottom-color:#000; font-weight:700; }
+/* ---- Data table: ONE style for every attribute/value table (PLP guide,
+   PDP technical data, size guide). Header row bold over a black rule, body
+   rows over a light rule, attribute column bold. Phones: two-column tables
+   stay attribute | value; wider tables (.hub-table--stack, set by JS) stack
+   each row into attribute/value pairs labelled from the header. ---- */
+.hub-table { width:100%; margin-top:12px; border-collapse:collapse; font:400 16px/24px var(--rotis-web); color:#000; }
+.hub-table th, .hub-table td { padding:12px 16px 12px 0; border-bottom:1px solid var(--rule); text-align:left; vertical-align:top; }
+.hub-table thead th { padding-top:0; border-bottom-color:#000; font-weight:700; }
 .hub-table tbody th { width:30%; font-weight:700; }
+.hub-table td:last-child, .hub-table th:last-child { padding-right:0; }
+.hub-table caption { caption-side:top; padding:0 0 8px; text-align:left; font:700 16px/24px var(--rotis-web); }
+/* group rows inside a table (Uncoated / Coated) */
+.hub-table .hub-table-group th { width:auto; padding:24px 0 8px; border-bottom:1px solid var(--rule); font:700 13px/16px var(--rotis-web); letter-spacing:.08em; text-transform:uppercase; color:#000; }
+.hub-table tr.is-dim > * { color:#8a8a8a; }
+@media (max-width:700px) {
+  .hub-table { font-size:14px; line-height:20px; }
+  .hub-table th, .hub-table td { padding:10px 12px 10px 0; }
+  .hub-table tbody th { width:40%; }
+  .hub-table--stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .hub-table--stack tbody tr { display:grid; grid-template-columns:40% minmax(0, 1fr); column-gap:12px; padding:12px 0; border-bottom:1px solid var(--rule); }
+  .hub-table--stack tbody tr:first-child { border-top:1px solid #000; }
+  .hub-table--stack tbody th { grid-column:1 / -1; width:auto; padding:0 0 4px; border:0; }
+  .hub-table--stack tbody td { display:contents; }
+  .hub-table--stack tbody td::before { content:attr(data-label); color:#5e5e5e; padding:2px 0; }
+  .hub-table--stack tbody td > .cell { padding:2px 0; }
+}
 /* tips per surface (Benefit cards), below the guide */
 .hub-tips { padding-top:0; }
 .hub-benefits { display:grid; grid-template-columns:repeat(3, minmax(0, 304px)); justify-content:center; gap:16px; margin-top:48px; text-align:left; }
@@ -1316,7 +1336,6 @@ body.plp-dialog-open { overflow:hidden; }
   .hub-guide-row h3 { margin:0 0 12px; }
   .hub-guide-media, .hub-guide-row--flip .hub-guide-media { order:1; aspect-ratio:3/2; margin-bottom:16px; }
   .hub-guide-row .hub-guide-intro { order:2; }
-  .hub-table tbody th { width:40%; }
   .hub-benefit h3 { margin-top:16px; font-size:18px; line-height:26px; }
   .hub-tips { padding-top:0; }
   .hscroll--recipes { margin-top:32px; }
@@ -1437,3 +1456,23 @@ body.plp-dialog-open { overflow:hidden; }
 
 /* quick chip that would show no results: disabled like the facet value */
 .qf-chip:disabled { border-color:#d6d6d6; color:#9a9a9a; background:#fff; cursor:default; }
+
+/* ---- DS slider for editorial card rows (chooser, tips, recipes): arrows on
+   desktop when there is more to see; phones swipe, no arrows. Both show the
+   DS "Slider" indicator (Variant=default) when the row overflows. ---- */
+.ds-progress { position:relative; width:50%; max-width:400px; height:2px; margin:24px auto 0; background:#e7e7e7; }
+.ds-progress span { position:absolute; top:0; left:0; height:100%; background:#000; transition:left .1s linear; }
+.hscroll--slider.has-prev .hscroll-arrow--prev,
+.hscroll--slider.has-next .hscroll-arrow--next { display:grid; }
+@media (max-width:900px) {
+  .hscroll--slider .hscroll-arrow { display:none !important; }
+  .ds-progress { margin-top:16px; }
+}
+
+/* ---- Long reviews (PDP list + PLP quote slider): 5 lines on desktop,
+   4 on phones, then an inline Read more / Show less ---- */
+.review-text.is-clamped { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; overflow:hidden; }
+@media (max-width:700px) { .review-text.is-clamped { -webkit-line-clamp:4; } }
+.review-more { display:inline-block; margin-top:6px; padding:0; border:0; background:none; color:#000; font:700 14px/20px var(--rotis-web); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.review-more:hover { color:var(--muted); }
+.review-more:focus-visible { outline:2px solid #000; outline-offset:2px; }

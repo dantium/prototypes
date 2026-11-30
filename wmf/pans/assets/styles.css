@@ -1453,11 +1453,18 @@ body.plp-dialog-open { overflow:hidden; }
   /* two-up tiles: tighter type, labels drop below the image width */
   body:not(.grid-1) .card--plp .card-name { font-size:14px; line-height:20px; }
   body:not(.grid-1) .card--plp .card-labels { display:none; }
-  /* narrow tile: bag + wishlist stack down the right edge so the badge stays clear */
-  body:not(.grid-1) .card--plp .card-actions { flex-direction:column; top:8px; right:8px; gap:8px; }
-  body:not(.grid-1) .card--plp .round { width:40px; height:40px; }
-  body:not(.grid-1) .card--plp .round::before { content:""; position:absolute; inset:-2px; }
-  body:not(.grid-1) .card--plp .badge { top:12px; padding:0 10px 0 12px; letter-spacing:.12em; }
+  /* narrow tile: smaller bag + wishlist side by side on the badge row; the
+     invisible ::before keeps each touch target at 38 px */
+  body:not(.grid-1) .card--plp .card-actions { top:8px; right:6px; gap:6px; }
+  body:not(.grid-1) .card--plp .round { width:32px; height:32px; }
+  body:not(.grid-1) .card--plp .round svg { width:18px; height:18px; }
+  body:not(.grid-1) .card--plp .round::before { content:""; position:absolute; inset:-3px; }
+  body:not(.grid-1) .card--plp .round .cart-count { top:-6px; right:-6px; min-width:18px; height:18px; font-size:12px; line-height:18px; }
+  body:not(.grid-1) .card--plp .badge { top:12px; padding:0 8px 0 10px; letter-spacing:.06em; }
+}
+/* very narrow phones (< 360 px): no room for badge + buttons on one row, so the badge drops below the buttons */
+@media (max-width:359px) {
+  body:not(.grid-1) .card--plp .badge { top:48px; }
 }
 
 /* quick chip that would show no results: disabled like the facet value */

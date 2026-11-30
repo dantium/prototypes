@@ -1166,7 +1166,7 @@ body.plp-dialog-open { overflow:hidden; }
 .hub-faq details p { margin:0; padding:24px 90px 70px 0; font:400 16px/24px var(--rotis-web); letter-spacing:.2px; color:#000; hyphens:auto; }
 /* recipes strip */
 /* three cards per view on desktop; the rest scroll in with the arrows (setupHScroll) */
-.hscroll--recipes { max-width:1064px; margin:48px auto 0; container-type:inline-size; }
+.hscroll--recipes { margin:48px auto 0; container-type:inline-size; }
 .hub-recipe-row { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; text-align:left; }
 .hub-recipe-row::-webkit-scrollbar { display:none; }
 .hub-recipe-row > .hub-recipe { flex:0 0 calc((100% - 32px) / 3); scroll-snap-align:start; }
@@ -1193,7 +1193,7 @@ body.plp-dialog-open { overflow:hidden; }
    bottom (desktop) or in the dark band under it (mobile). */
 .cat-story { margin:80px 0; text-align:left; font-family:var(--rotis-web); color:#000; }
 /* one dark stage: film behind, copy and brand points on top */
-.cat-story-stage { position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; aspect-ratio:2/1; min-height:600px; background:#1c1c1c; color:#fff; }
+.cat-story-stage { position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; width:100%; aspect-ratio:2/1; min-height:600px; background:#1c1c1c; color:#fff; }
 .cat-story-media { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .cat-story-stage::after { content:""; position:absolute; inset:0; pointer-events:none; background:
   linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.5) 28%, rgba(0,0,0,0) 52%),
@@ -1484,9 +1484,13 @@ body.plp-dialog-open { overflow:hidden; }
 .hscroll--slider.is-scrollable .hscroll-arrow { display:grid; }
 .hscroll--slider .hscroll-arrow--prev { left:-69px; }
 .hscroll--slider .hscroll-arrow--next { right:-69px; }
-@media (max-width:1259px) {   /* no room beside the row: the arrows sit on the card edges */
-  .hscroll--slider .hscroll-arrow--prev { left:-22px; }
-  .hscroll--slider .hscroll-arrow--next { right:-22px; }
+/* desktop: card rows (chooser, tips, recipes) share the live content column
+   (max-w-desktop, 1300 px) and always leave 69 px each side for the arrows;
+   the cards grow with it (3 per view) */
+@media (min-width:901px) {
+  .hscroll--slider { max-width:min(1300px, 100% - 138px); margin-inline:auto; }
+  .hub-teasers, .hub-benefits { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .hub-benefit img { aspect-ratio:auto; height:304px; }   /* DS Benefit Card: image fills the width, fixed 304 px tall */
 }
 @media (max-width:900px) {
   .hscroll--slider .hscroll-arrow { display:none !important; }

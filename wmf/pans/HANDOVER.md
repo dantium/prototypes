@@ -95,7 +95,7 @@ The PLP range comparison (#10–12) is on hold and keeps its own layout.
 ### Sliders (editorial card rows)
 
 Chooser, tips and recipes all use the DS slider behaviour (prototype: `setupHScroll(…, true)`):
-- **Desktop:** cards side by side; when the row overflows, the DS carousel buttons (45 px `#53555a` circle) sit on the image centre at each end and only show when there is more to see in that direction.
+- **Desktop:** cards side by side; once the row overflows, **both** DS carousel buttons (45 px `#53555a` circle, hover `#1c1c1c`) show, level with the image centre and **outside the cards, 24 px clear** — the same as the live product sliders and the review slider. The button at the end of the row is **disabled** (solid `#cbcccd`, white chevron, not clickable). Below 1260 px there is no room beside the row, so the buttons sit on the card edges.
 - **Phones:** swipe, no arrows, cards 78 % wide so the next one peeks in.
 - **Indicator:** DS **Slider** (Variant=default): 2 px black bar on a `#e7e7e7` track, half the module width (max 400 px), 24 px under the cards (16 px on phones). Hidden when nothing overflows.
 - The reviews slider keeps the DS **Slider** glider-dots variant (one review per view).

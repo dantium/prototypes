@@ -1507,8 +1507,13 @@
     });
     var update = function () {
       var max = scroller.scrollWidth - scroller.clientWidth;
-      wrap.classList.toggle('has-prev', scroller.scrollLeft > 2);
-      wrap.classList.toggle('has-next', max > 4 && scroller.scrollLeft < max - 2);
+      var hasPrev = scroller.scrollLeft > 2, hasNext = max > 4 && scroller.scrollLeft < max - 2;
+      wrap.classList.toggle('has-prev', hasPrev);
+      wrap.classList.toggle('has-next', hasNext);
+      // DS sliders: once the row overflows both arrows show; the one at the end is disabled (as the live product sliders and the review slider)
+      wrap.classList.toggle('is-scrollable', max > 4);
+      wrap.querySelector('.hscroll-arrow--prev').disabled = !hasPrev;
+      wrap.querySelector('.hscroll-arrow--next').disabled = !hasNext;
       if (bar) {
         bar.hidden = max <= 4;
         var w = scroller.clientWidth / scroller.scrollWidth;

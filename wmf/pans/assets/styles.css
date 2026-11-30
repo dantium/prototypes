@@ -256,7 +256,8 @@ body.nav-open .nav-drawer { transform: none; }
   background: #53555a; border: 0; display: none; place-items: center;
   color: #fff; cursor: pointer; transition: background .15s;
 }
-.hscroll-arrow:hover, .hub-arrow:hover:not(:disabled) { background: #1c1c1c; }
+.hscroll-arrow:hover:not(:disabled), .hub-arrow:hover:not(:disabled) { background: #1c1c1c; }
+.hscroll-arrow:disabled, .hub-arrow:disabled { background: #cbcccd; opacity: 1; cursor: default; }   /* = #53555a at 30 % on white, but solid so it reads over images */
 .hscroll-arrow svg { display: block; }
 .hscroll-arrow--prev { left: -10px; }
 .hscroll-arrow--next { right: -10px; }
@@ -1148,7 +1149,6 @@ body.plp-dialog-open { overflow:hidden; }
 .hub-quote-prod strong { font:700 16px/22px var(--rotis-web); text-decoration:underline; text-underline-offset:3px; }
 .hub-quote-prod svg { flex:none; margin-left:8px; }
 .hub-arrow { flex:none; display:grid; place-items:center; width:45px; height:45px; border:0; border-radius:50%; background:#53555a; color:#fff; cursor:pointer; }
-.hub-arrow:disabled { opacity:.3; cursor:default; }
 .hub-dots { display:flex; justify-content:center; gap:6px; margin-top:40px; }
 .hub-dots span { width:15px; height:2px; background:#d1d1d1; transition:width .2s, background .2s; }
 .hub-dots span.on { width:54px; background:var(--gold); }
@@ -1171,10 +1171,6 @@ body.plp-dialog-open { overflow:hidden; }
 .hub-recipe-row::-webkit-scrollbar { display:none; }
 .hub-recipe-row > .hub-recipe { flex:0 0 calc((100% - 32px) / 3); scroll-snap-align:start; }
 .hscroll--recipes .hscroll-arrow { top:calc((100cqi - 32px) / 3 * .75 / 2); }   /* centre of the 4:3 image */
-.hscroll--recipes .hscroll-arrow--prev { left:-22px; }
-.hscroll--recipes .hscroll-arrow--next { right:-22px; }
-.hscroll--recipes.has-prev .hscroll-arrow--prev,
-.hscroll--recipes.has-next .hscroll-arrow--next { display:grid; }
 .hub-recipe { display:flex; flex-direction:column; gap:10px; color:#000; text-decoration:none; }
 .hub-recipe img { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; display:block; transition:opacity .15s; }
 .hub-recipe:hover img { opacity:.88; }
@@ -1483,8 +1479,15 @@ body.plp-dialog-open { overflow:hidden; }
    DS "Slider" indicator (Variant=default) when the row overflows. ---- */
 .ds-progress { position:relative; width:50%; max-width:400px; height:2px; margin:24px auto 0; background:#e7e7e7; }
 .ds-progress span { position:absolute; top:0; left:0; height:100%; background:#000; transition:left .1s linear; }
-.hscroll--slider.has-prev .hscroll-arrow--prev,
-.hscroll--slider.has-next .hscroll-arrow--next { display:grid; }
+/* arrows sit outside the cards, 24 px clear, both shown once the row overflows;
+   the end one is disabled (solid light grey), like the live product sliders and the review slider */
+.hscroll--slider.is-scrollable .hscroll-arrow { display:grid; }
+.hscroll--slider .hscroll-arrow--prev { left:-69px; }
+.hscroll--slider .hscroll-arrow--next { right:-69px; }
+@media (max-width:1259px) {   /* no room beside the row: the arrows sit on the card edges */
+  .hscroll--slider .hscroll-arrow--prev { left:-22px; }
+  .hscroll--slider .hscroll-arrow--next { right:-22px; }
+}
 @media (max-width:900px) {
   .hscroll--slider .hscroll-arrow { display:none !important; }
   .ds-progress { margin-top:16px; }

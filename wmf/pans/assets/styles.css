@@ -1423,8 +1423,10 @@ body.plp-dialog-open { overflow:hidden; }
 .grid-banner:hover .grid-banner-cta { background:#e6e6e6; }
 .grid-banner:focus-visible { outline:2px solid #000; outline-offset:3px; }
 @media (max-width:560px) {
-  .grid-banner { grid-column:1 / -1; aspect-ratio:351 / 590; min-height:0; }
-  .grid-banner img { object-position:center; }
+  /* full width; portrait cut, but never taller than ~one row of tiles (live: the
+     banner cell takes the row height, h-full) – the crop keeps the top (badge, products) */
+  .grid-banner { grid-column:1 / -1; width:100%; aspect-ratio:351 / 590; min-height:0; max-height:480px; }
+  .grid-banner img { object-position:center top; }
   .grid-banner-copy { padding:32px 16px 40px; }
 }
 

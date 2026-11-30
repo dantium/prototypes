@@ -1410,6 +1410,7 @@ body.plp-dialog-open { overflow:hidden; }
    grid width after the 2nd row, with the portrait mobile image. ---- */
 .grid-banner { position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-height:100%; overflow:hidden; background:#0b0b10; color:#fff; text-align:center; text-decoration:none; }
 .grid-banner picture, .grid-banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.grid-banner img { object-position:75% center; }   /* desktop tile is narrower than the image: keep the campaign badge (top right) in view */
 .grid-banner-copy { position:relative; display:flex; flex-direction:column; align-items:center; gap:24px; padding:48px 24px; }
 .grid-banner-title { font:400 16px/24px var(--rotis-web); letter-spacing:.04em; color:#fff; }
 .grid-banner-cta { display:inline-flex; align-items:center; height:44px; padding:0 28px; border-radius:22px; background:#ede3b8; color:#000; font:700 15px/20px var(--rotis-web); letter-spacing:.06em; text-transform:uppercase; }
@@ -1417,6 +1418,7 @@ body.plp-dialog-open { overflow:hidden; }
 .grid-banner:focus-visible { outline:2px solid #000; outline-offset:3px; }
 @media (max-width:560px) {
   .grid-banner { grid-column:1 / -1; aspect-ratio:351 / 590; min-height:0; }
+  .grid-banner img { object-position:center; }
   .grid-banner-copy { padding:32px 16px 40px; }
 }
 

@@ -71,7 +71,7 @@ The editorial area under the product grid is a fixed sequence of modules. Every 
 | 2 | Category story (brand module, see below) | Optional | One CMS block per top-level category | No block for the category |
 | 3 | Reviews (quote slider, DS **Slider** glider-dots indicator) | Optional | 3–6 real reviews, 4★+, with title, from products in the category; each links to its PDP | Fewer than 3 qualifying reviews |
 | 4 | Guide + shop-by tables | **Required** | Buying-guide copy (static HTML for SEO / AI search) in sections, each with an optional picture and a data table whose row names link to a category or set a filter | — |
-| 5 | FAQ (DS PageBuilder **FAQ**) | **Required** | 4–8 questions; the same Q&A goes into `FAQPage` JSON-LD | — |
+| 5 | FAQ (DS PageBuilder **FAQ**) | **Required** | 4–8 questions; the same Q&A goes into `FAQPage` JSON-LD. Use the live wmf.com collapse as is (`wmf_faq` / `.lightweight-collapse`): questions Rotis 500 16/24 (20/30 from 1200 px), letter-spacing .2 px, 20 px row padding, rules `rgba(0,0,0,.3)`, 14 px cross with 2 px bars that turns 45° when open, answers 16/24 with 24 px above / 70 px below, text 90 px (phones 30 px) clear of the cross. No gold hover. Same look on the PDP FAQ | — |
 | 6 | Tips (DS PageBuilder **Benefit Slider**) | Optional | Care / use tips per surface or material, each with a "Show … pans" link | No category-specific advice |
 | 7 | Recipes (DS slider, see below) | Optional | 4–8 wmf.com recipes tagged for the category (image, time, title, link) | Fewer than 4 tagged recipes |
 | 8 | Exit ("Still not sure?" → Pan Finder) | Optional | Finder entry point | No finder for the category |

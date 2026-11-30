@@ -671,25 +671,20 @@ body.nav-open .nav-drawer { transform: none; }
    ============================================================ */
 .faq { padding: 40px 0 30px; }
 .faq h2 { text-align: center; margin: 0 0 40px; font-size: 30px; font-weight: 400; letter-spacing: 6px; text-transform: uppercase; }
-.faq-list { max-width: 810px; margin: 0 auto; }
-.faq-item { border-bottom: 1px solid var(--line-soft); }
-.faq-item:first-child { border-top: 1px solid var(--line-soft); }
+/* PDP FAQ: same live wmf.com collapse look as the PLP hub FAQ (.hub-faq) */
+.faq-list { max-width: 908px; margin: 0 auto; border-bottom: 1px solid rgba(0,0,0,.3); }
+.faq-item { border-top: 1px solid rgba(0,0,0,.3); }
 .faq-q {
-  width: 100%; background: none; border: 0; padding: 22px 4px;
-  display: flex; align-items: center; justify-content: space-between; gap: 20px; text-align: left;
-  font-size: 20px; font-weight: 500; color: var(--black);
-  transition: color .15s ease;
+  width: 100%; background: none; border: 0; padding: 20px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 76px; text-align: left;
+  font: 500 16px/24px var(--rotis-web); letter-spacing: .2px; color: #000; cursor: pointer;
 }
-.faq-q:hover { text-decoration: underline; text-underline-offset: 3px; }
-.faq-sign { position: relative; width: 18px; height: 18px; flex: none; }
-.faq-sign::before, .faq-sign::after { content: ""; position: absolute; background: #2a2a2a; transition: background .15s ease; }
-.faq-sign::before { left: 0; top: 8px; width: 18px; height: 2px; }
-.faq-sign::after { left: 8px; top: 0; width: 2px; height: 18px; transition: transform .2s, background .15s ease; }
-.faq-q:hover .faq-sign::before,
-
-.faq-item.open .faq-sign::after { transform: scaleY(0); }
-.faq-a { display: none; padding: 0 4px 24px; max-width: 720px; font-size: 15px; font-weight: 300; line-height: 1.6; color: #333; }
+.faq-sign { width: 14px; height: 14px; flex: none; background: linear-gradient(#000,#000) center / 100% 2px no-repeat, linear-gradient(#000,#000) center / 2px 100% no-repeat; transition: transform .2s; }
+.faq-item.open .faq-sign { transform: rotate(45deg); }
+.faq-a { display: none; padding: 24px 90px 70px 0; font: 400 16px/24px var(--rotis-web); letter-spacing: .2px; color: #000; hyphens: auto; }
 .faq-item.open .faq-a { display: block; }
+@media (min-width:1200px) { .faq-q { font-size: 20px; line-height: 30px; } }
+@media (max-width:700px) { .faq-q { gap: 16px; } .faq-a { padding-right: 30px; } }
 
 /* ============================================================
    FOOTER
@@ -1158,13 +1153,17 @@ body.plp-dialog-open { overflow:hidden; }
 .hub-dots span { width:15px; height:2px; background:#d1d1d1; transition:width .2s, background .2s; }
 .hub-dots span.on { width:54px; background:var(--gold); }
 /* 4 · FAQ (DS FAQ, Collapse) */
-.hub-faq-list { max-width:908px; margin:48px auto 0; border-bottom:1px solid var(--rule); text-align:left; }
-.hub-faq details { border-top:1px solid var(--rule); }
-.hub-faq summary { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:14px 0; font:700 16px/24px var(--rotis-web); cursor:pointer; list-style:none; }
+/* FAQ = the live wmf.com FAQ collapse (Page Builder wmf_faq / lightweight-collapse):
+   500 16/24 questions (20/30 from 1200 px), 20 px row padding, 30 % black rules, 14 px cross (2 px bars) that turns 45° open,
+   answers 16/24 with 24 px above and 70 px below, text kept 90 px (phones 30 px) clear of the cross */
+.hub-faq-list { max-width:908px; margin:48px auto 0; border-bottom:1px solid rgba(0,0,0,.3); text-align:left; }
+.hub-faq details { border-top:1px solid rgba(0,0,0,.3); }
+.hub-faq summary { display:flex; align-items:center; justify-content:space-between; gap:76px; padding:20px 0; font:500 16px/24px var(--rotis-web); letter-spacing:.2px; color:#000; cursor:pointer; list-style:none; }
 .hub-faq summary::-webkit-details-marker { display:none; }
-.hub-faq summary::after { content:"+"; flex:none; font:300 24px/1 var(--rotis-web); transition:transform .2s; }
+.hub-faq summary::after { content:""; flex:none; width:14px; height:14px; background:linear-gradient(#000,#000) center / 100% 2px no-repeat, linear-gradient(#000,#000) center / 2px 100% no-repeat; transition:transform .2s; }
 .hub-faq details[open] summary::after { transform:rotate(45deg); }
-.hub-faq details p { margin:0; padding:0 48px 20px 0; font:400 16px/24px var(--rotis-web); color:#1c1c1c; }
+@media (min-width:1200px) { .hub-faq summary { font-size:20px; line-height:30px; } }   /* live: text-lg from the lg breakpoint (1200 px) */
+.hub-faq details p { margin:0; padding:24px 90px 70px 0; font:400 16px/24px var(--rotis-web); letter-spacing:.2px; color:#000; hyphens:auto; }
 /* recipes strip */
 /* three cards per view on desktop; the rest scroll in with the arrows (setupHScroll) */
 .hscroll--recipes { max-width:1064px; margin:48px auto 0; container-type:inline-size; }
@@ -1336,7 +1335,8 @@ body.plp-dialog-open { overflow:hidden; }
   .hub-quote-title { font-size:18px; line-height:26px; }
   .hub-dots { margin-top:28px; }
   .hub-faq-list { margin-top:32px; }
-  .hub-faq details p { padding-right:0; }
+  .hub-faq details p { padding-right:30px; }
+  .hub-faq summary { gap:16px; }
   .hub-guide { padding:56px 0; }
   .hub-guide h3 { margin:40px 0 12px; font-size:20px; line-height:28px; letter-spacing:.1em; }
   /* phones: title, picture, then the intro */

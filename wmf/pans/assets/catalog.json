@@ -946,6 +946,19 @@
     "Gas",
     "Electric",
     "Glass ceramic"
+   ],
+   "awards": [
+    {
+     "kind": "test",
+     "name": "Test result: Good (1.8)",
+     "issuer": "Example test magazine",
+     "detail": "Frying pans test",
+     "grade": "1.8",
+     "verdict": "Good",
+     "year": 2026,
+     "sample": true,
+     "issue": "11/2026"
+    }
    ]
   },
   {
@@ -1246,7 +1259,18 @@
      "stock": true
     }
    ],
-   "defaultColor": 0
+   "defaultColor": 0,
+   "awards": [
+    {
+     "kind": "design",
+     "name": "Red Dot Design Award",
+     "issuer": "Red Dot",
+     "detail": "Product Design",
+     "year": 2024,
+     "img": "assets/reddot.png",
+     "sample": true
+    }
+   ]
   },
   {
    "id": "p16",
@@ -1730,6 +1754,28 @@
     "Gas",
     "Electric",
     "Glass ceramic"
+   ],
+   "awards": [
+    {
+     "kind": "test",
+     "name": "Test result: Good (1.6)",
+     "issuer": "Example test magazine",
+     "detail": "Frying pans test",
+     "grade": "1.6",
+     "verdict": "Good",
+     "year": 2026,
+     "sample": true,
+     "issue": "11/2026"
+    },
+    {
+     "kind": "design",
+     "name": "Red Dot Design Award",
+     "issuer": "Red Dot",
+     "detail": "Product Design",
+     "year": 2024,
+     "img": "assets/reddot.png",
+     "sample": true
+    }
    ]
   },
   {

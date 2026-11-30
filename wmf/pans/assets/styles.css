@@ -458,7 +458,54 @@ body.nav-open .nav-drawer { transform: none; }
   border: 1px solid var(--black); background: rgba(255,255,255,.86);
   font-size: 12px; font-weight: 300; letter-spacing: 0.02em; text-transform: uppercase; color: var(--black);
 }
-.award { position: absolute; right: 14px; bottom: 13px; width: 48px; height: auto; z-index: 3; }
+/* Award / test seal: one per tile, white plate bottom-right (same shadow as
+   the image icons so it reads on light and dark images); a button that opens
+   the details. Labels stop short of it. */
+.card-media.has-award .card-labels { right: 84px; }
+.card-award { position: absolute; right: 12px; bottom: 12px; z-index: 4; }
+.award-btn {
+  display: block; height: 64px; padding: 4px; border: 0; border-radius: 4px; background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; transition: box-shadow .15s;
+}
+.award-btn:hover { box-shadow: 0 3px 11px rgba(0,0,0,.25); }
+.award-btn:focus-visible { outline: 2px solid #1c1c1c; outline-offset: 2px; }
+.award-btn img, .award-btn svg { display: block; height: 56px; width: auto; }
+.award-pop {
+  display: none; position: absolute; right: 0; bottom: 100%; margin-bottom: 8px; z-index: 30;
+  width: 288px; padding: 16px; gap: 14px; background: #fff; border: 1px solid #c2c2c2;
+  box-shadow: 0 6px 18px rgba(0,0,0,.12); text-align: left; cursor: auto;
+}
+.award-pop::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+.card-award.open .award-pop { display: flex; }
+@media (hover: hover) and (min-width: 901px) {
+  .card-award:hover .award-pop, .card-award:focus-within .award-pop { display: flex; }
+}
+.award-pop-seal { flex: none; width: 64px; }
+.award-pop-seal img, .award-pop-seal svg { display: block; width: 64px; height: auto; }
+.award-pop-text { min-width: 0; }
+.award-pop p { margin: 0; font: 400 14px/20px var(--rotis-web); color: #1c1c1c; }
+.award-pop .award-pop-title { margin-bottom: 4px; font-weight: 700; }
+.award-pop .award-pop-issuer { color: #5e5e5e; }
+.award-pop-link { display: inline-block; margin-top: 10px; font: 700 14px/20px var(--rotis-web); color: #1c1c1c; text-decoration: underline; text-underline-offset: 3px; }
+.award-pop .award-pop-note { margin-top: 8px; font-size: 12px; line-height: 16px; color: #6a6a6a; }
+.award-close { display: none; }
+@media (min-width: 901px) { .card-media { overflow: visible; } }
+/* phones/tablets: the plate is smaller (still a 44px+ target) and the details
+   open as a sheet at the foot of the screen, over a dimmed page */
+@media (max-width: 900px) {
+  .card-media.has-award .card-labels { right: 64px; }
+  .card-award { right: 8px; bottom: 8px; }
+  .award-btn { height: 52px; padding: 4px; }
+  .award-btn img, .award-btn svg { height: 44px; }
+  .card-award.open { z-index: 200; }
+  .card-award.open::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.35); }
+  .award-pop { position: fixed; left: 16px; right: 16px; bottom: 16px; width: auto; margin: 0; padding: 20px 48px 20px 20px; }
+  .award-pop::after { display: none; }
+  .award-close {
+    display: grid; place-items: center; position: absolute; top: 4px; right: 4px; width: 44px; height: 44px;
+    border: 0; background: none; font: 400 26px/1 var(--rotis-web); color: #1c1c1c; cursor: pointer;
+  }
+}
 
 .card-body { padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
 .card-eyebrow { font-size: 12px; font-weight: 300; letter-spacing: 0.04em; text-transform: uppercase; color: #6a6a6a; min-height: 15px; }

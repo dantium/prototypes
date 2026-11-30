@@ -504,6 +504,37 @@
     var on = WISH.indexOf(p.id) >= 0;
     return '<button class="round card-wishlist" aria-pressed="' + on + '" aria-label="' + t(on ? 'Remove from wishlist' : 'Add to wishlist') + '">' + HEART + '</button>';
   }
+  /* Award / test seal: at most ONE per tile (the first in PIM order — test
+     results before design awards), on a white plate bottom-right of the image.
+     Seal artwork is too small to read on a tile, so the plate is a button: hover,
+     focus or tap opens the details (name, issuer, detail, year) with a link to
+     the PDP; on phones the details open as a sheet at the foot of the screen,
+     clear of the image swipe. */
+  function sealArt(a) {
+    if (a.img) return '<img src="' + a.img + '" alt="">';
+    return '<svg viewBox="0 0 60 72" aria-hidden="true"><rect x=".5" y=".5" width="59" height="71" fill="#fff" stroke="#1c1c1c"/>' +
+      '<rect x="0" y="0" width="60" height="16" fill="#1c1c1c"/><text x="30" y="12" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Arial,sans-serif">TEST</text>' +
+      '<text x="30" y="27" text-anchor="middle" font-size="6.5" font-family="Arial,sans-serif" fill="#1c1c1c">' + esc(t('SAMPLE')) + '</text>' +
+      '<text x="30" y="47" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial,sans-serif" fill="#1c1c1c">' + esc(LANG === 'de' ? String(a.grade).replace('.', ',') : a.grade) + '</text>' +
+      '<text x="30" y="57" text-anchor="middle" font-size="7.5" font-weight="700" font-family="Arial,sans-serif" fill="#1c1c1c">' + esc(t(a.verdict).toUpperCase()) + '</text>' +
+      '<text x="30" y="67" text-anchor="middle" font-size="6" font-family="Arial,sans-serif" fill="#1c1c1c">' + esc(a.issue || a.year) + '</text></svg>';
+  }
+  function cardAwardHTML(p) {
+    var list = p.awards || [];
+    if (!list.length) return '';
+    var a = list[0], id = 'award-' + p.id, more = list.length - 1;
+    var name = a.kind === 'test' ? t('Test result: %v (%g)').replace('%v', t(a.verdict)).replace('%g', LANG === 'de' ? String(a.grade).replace('.', ',') : a.grade) : a.name;
+    return '<div class="card-award">' +
+      '<button type="button" class="award-btn" aria-expanded="false" aria-controls="' + id + '" aria-label="' + esc(name + ' – ' + t('details')) + '">' + sealArt(a) + '</button>' +
+      '<div class="award-pop" id="' + id + '" role="region" aria-label="' + esc(name) + '">' +
+        '<button type="button" class="award-close" aria-label="' + t('Close') + '">×</button>' +
+        '<div class="award-pop-seal" aria-hidden="true">' + sealArt(a) + '</div>' +
+        '<div class="award-pop-text"><p class="award-pop-title">' + esc(name) + '</p>' +
+          '<p>' + esc(t(a.detail)) + ' · ' + esc(a.issue || a.year) + '</p><p class="award-pop-issuer">' + esc(t('Awarded by')) + ' ' + esc(t(a.issuer)) + '</p>' +
+          '<a class="award-pop-link" href="product.html?id=' + p.id + '#awards">' + (more ? t('+%n more on the product page').replace('%n', more) : t('More on the product page')) + '</a>' +
+          (a.sample ? '<p class="award-pop-note">' + t('Prototype: sample award data') + '</p>' : '') +
+        '</div></div></div>';
+  }
   function cardHTML(p) {
     var v = variantOf(p), labels = infoLabels(p, v), pdpHref = 'product.html?id=' + p.id;
     var swatches = p.variants.map(function (vv, i) {
@@ -526,7 +557,7 @@
     }
     var alertOn = NOTIFY.indexOf(v.sku) >= 0;
     return '<article class="card card--plp" data-id="' + p.id + '" data-availability="' + (v.stock ? 'In stock' : 'Out of stock') + '">' +
-      '<div class="card-media"><div class="media-track">' +
+      '<div class="card-media' + (p.awards && p.awards.length ? ' has-award' : '') + '"><div class="media-track">' +
         '<img class="pan" src="' + img(v.sku) + '" alt="' + esc(p.brand + ' ' + nameOf(p)) + '" loading="lazy">' +
         '<img class="pan-inuse" src="assets/inuse.jpg" alt="" aria-hidden="true"></div>' + badgeFor(v) +
         '<a class="card-link" href="' + pdpHref + '" aria-label="' + esc(p.brand + ' ' + nameOf(p)) + '"></a>' +
@@ -534,7 +565,7 @@
         (v.stock ? '<button class="round add-bag" aria-label="' + t('Add to basket') + '">' + BAG_S +
           ((CART[p.id] || 0) ? '<span class="cart-count">' + CART[p.id] + '</span>' : '') + '</button>' : '') +
         wishBtnHTML(p) + '</div>' +
-        (labels ? '<div class="card-labels">' + labels + '</div>' : '') + '</div>' +
+        (labels ? '<div class="card-labels">' + labels + '</div>' : '') + cardAwardHTML(p) + '</div>' +
       '<div class="media-scrub" aria-hidden="true"><span></span></div>' +
       '<div class="card-body"><span class="card-eyebrow">' + esc(p.series || p.brand) + '</span>' +
         '<h3 class="card-name"><a href="' + pdpHref + '">' + esc(nameOf(p)) + '</a></h3>' + cardRatingHTML(p) + cardPriceHTML(p, v) +
@@ -658,6 +689,26 @@
      the selected one) until the row fits, and say how many are hidden in a
      "+N more" link to the PDP. Runs after every render and on resize. */
   /* cooktop popup: CSS shows it on hover/focus; a tap or Enter pins it open */
+  /* award details: same pattern; × or a tap elsewhere closes */
+  function closeAwards(except) {
+    document.querySelectorAll('.card-award.open').forEach(function (h) {
+      if (h !== except) { h.classList.remove('open'); h.querySelector('.award-btn').setAttribute('aria-expanded', 'false'); }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var ab = e.target.closest && e.target.closest('.award-btn');
+    var inPop = e.target.closest && e.target.closest('.award-pop');
+    if (e.target.closest && e.target.closest('.award-close')) {
+      var w = e.target.closest('.card-award'); closeAwards(); w.querySelector('.award-btn').focus(); return;
+    }
+    if (!inPop) closeAwards(ab ? ab.parentNode : null);
+    if (ab) {
+      e.preventDefault();
+      var isOpen = ab.parentNode.classList.toggle('open');
+      ab.setAttribute('aria-expanded', isOpen);
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAwards(); });
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('.card-hob-btn');
     document.querySelectorAll('.card-hob.open').forEach(function (h) {
@@ -1826,7 +1877,7 @@
       }
     });
 
-    fetch('assets/catalog.json?v=20261129b')
+    fetch('assets/catalog.json?v=20261130a')
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
         DATA = d;

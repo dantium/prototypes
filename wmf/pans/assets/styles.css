@@ -602,10 +602,10 @@ body.nav-open .nav-drawer { transform: none; }
 .show-more-count { margin: 0; font-size: 13px; font-weight: 300; letter-spacing: .04em; color: #666; }
 .btn-outline {
   display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 30px;
-  border: 1px solid var(--black); border-radius: 999px; background: #fff; color: var(--black);
-  font-size: 13px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; transition: background .15s, color .15s;
+  border: 1px solid #000; border-radius: 999px; background: #000; color: #fff;   /* black primary (DS Button Type=CTA): Show more, Show more reviews */
+  font-size: 13px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; transition: background .15s, color .15s; cursor: pointer;
 }
-.btn-outline:hover { background: var(--black); color: #fff; }
+.btn-outline:hover { background: #262626; border-color: #262626; color: #fff; }
 
 /* ============================================================
    COMPARE OUR RANGE  (reused comparison-table prototype)
@@ -1202,8 +1202,8 @@ body.plp-dialog-open { overflow:hidden; }
 .cat-story-title { margin:0; font:700 44px/52px var(--rotis-web); color:#fff; }
 .cat-story-lead { margin:0; font:400 18px/28px var(--rotis-web); color:rgba(255,255,255,.92); }
 /* DS Button, Secondary (outline), inverted for the dark stage */
-.cat-story-cta { margin-top:12px; display:inline-flex; align-items:center; justify-content:center; min-width:194px; height:40px; padding:0 24px; border:1px solid #fff; border-radius:9999px; background:transparent; color:#fff; font:700 15px/20px var(--rotis-web); letter-spacing:.3px; text-transform:uppercase; text-decoration:none; transition:background .15s, color .15s; }
-.cat-story-cta:hover { background:#fff; color:#000; }
+.cat-story-cta { margin-top:12px; display:inline-flex; align-items:center; justify-content:center; min-width:194px; height:40px; padding:0 24px; border:1px solid #fff; border-radius:9999px; background:#fff; color:#000; font:700 15px/20px var(--rotis-web); letter-spacing:.3px; text-transform:uppercase; text-decoration:none; transition:background .15s, color .15s; }
+.cat-story-cta:hover { background:#e6e6e6; border-color:#e6e6e6; }   /* primary inverted to white on the dark film */
 .cat-story-toggle { position:absolute; z-index:2; top:24px; right:24px; width:45px; height:45px; padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:#53555a; color:#fff; cursor:pointer; transition:background .15s; }
 .cat-story-toggle[hidden] { display:none; }
 .cat-story-toggle:hover { background:#1c1c1c; }

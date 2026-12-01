@@ -811,21 +811,19 @@
     setCols(saved === '1' ? 1 : 2, false);
   })();
 
-  /* Phones: once per session the first tile's gallery slides about half-way to
-     the second image and back, to show the images can be swiped. Only that
-     one tile; skipped with reduced motion. */
-  var HINT_STORE = 'wmf.plp.swipeHint', hintArmed = false;
+  /* Phones: on every page load the first tile's gallery slides about half-way
+     to the second image and back, once, to show the images can be swiped.
+     Only that one tile; skipped with reduced motion. */
+  var hintArmed = false;
   function galleryHint() {
     if (hintArmed || !window.IntersectionObserver || !window.matchMedia('(max-width: 900px)').matches ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try { if (sessionStorage.getItem(HINT_STORE)) return; } catch (e) {}
     var track = grid.querySelector('.card--plp .media-track');
     if (!track || track.children.length < 2) return;
     hintArmed = true;
     var io = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;
       io.disconnect();
-      try { sessionStorage.setItem(HINT_STORE, '1'); } catch (e) {}
       setTimeout(function () {
         if (!track.isConnected || track.scrollLeft > 2) return;
         track.classList.add('is-hinting');

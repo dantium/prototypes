@@ -303,9 +303,9 @@ body.nav-open .nav-drawer { transform: none; }
 .quick-filters::-webkit-scrollbar { display:none; }
 .qf-chip { display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:none; height:40px; padding:0 20px; border:1px solid var(--ink); border-radius:999px; background:#fff; color:#000; font:700 15px/20px var(--rotis-web); letter-spacing:.3px; text-transform:uppercase; white-space:nowrap; }
 .qf-chip:hover { background:var(--wash); }
-/* selected: black fill, white label and × (no gold) */
-.qf-chip.is-active { background:#000; border-color:#000; color:#fff; }
-.qf-chip.is-active:hover { background:#262626; border-color:#262626; }
+/* selected: white with a bolder 2px black outline and × (no gold); the extra
+   1px is an inset shadow so the chip does not change size */
+.qf-chip.is-active { border-color:#000; box-shadow:inset 0 0 0 1px #000; }
 .qf-x { display:inline-flex; }
 .qf-x svg { stroke:currentColor; }
 .product-count { font-size:14px; line-height:21px; color:#000; white-space:nowrap; }

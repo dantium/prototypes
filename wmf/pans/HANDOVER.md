@@ -16,7 +16,7 @@ Nothing else in the mega menu changes.
 
 | Change | Current site | New |
 |---|---|---|
-| Quick filters | None on the PLP | Chips share one sticky toolbar with Filter, result count and sort: Induction / Intense searing / Gentle frying / 28 cm / In stock. Selected chips are **black with a white label and ×** (hover `#262626`; no gold); Clear all resets shared state |
+| Quick filters | None on the PLP | Chips share one sticky toolbar with Filter, result count and sort: Induction / Intense searing / Gentle frying / 28 cm / In stock. Selected chips keep the white fill with a **bolder 2 px black outline** and × (no gold; the chip keeps its size); Clear all resets shared state |
 | Cooktop filter | No facet — only an "Induction pans" category tile | New "Cooktop type" facet, after Cooking Technique: `Induction / Gas / Electric / Glass ceramic / Halogen`, from **PIM** (Halogen has zero matches until compatibility data is supplied); accessories have no value and drop out when filtering; Induction is also the lead quick chip |
 | Filter sidebar | Scrolls away with the page | Sticky (>900px): pins beneath the results toolbar, scrolls internally when tall, no scrollbar; mobile drawer unchanged |
 | Filter text | Grey counts and hints | **Black text throughout**, desktop rail and mobile drawer: group headings, option labels, the people hint ("2 – 4 people") and the product counts, "Show more" and "Clear all". Only disabled options (0 results) stay grey `#8a8a8a` |

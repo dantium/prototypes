@@ -1436,12 +1436,12 @@ body.plp-dialog-open { overflow:hidden; }
 .price-slider input[type="range"]::-moz-range-thumb { pointer-events:auto; width:16px; height:16px; border-radius:50%; background:#fff; border:1px solid #000; cursor:pointer; }
 .price-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline:2px solid #000; outline-offset:2px; }
 .price-fields { display:flex; align-items:flex-end; gap:12px; margin-top:12px; }
-.price-field { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; font:300 13px/16px var(--rotis-web); color:#5a5a5a; }
+.price-field { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; font:300 13px/16px var(--rotis-web); color:#000; }
 .price-input { display:flex; align-items:center; height:44px; border:1px solid #9a9a9a; background:#fff; padding:0 10px; gap:4px; color:#000; }
 .price-input:focus-within { border-color:#000; }
 .price-input input { flex:1; min-width:0; border:0; outline:0; background:none; font:400 16px/20px var(--rotis-web); color:#000; -moz-appearance:textfield; }
 .price-input input::-webkit-outer-spin-button, .price-input input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-.price-dash { padding-bottom:12px; color:#5a5a5a; }
+.price-dash { padding-bottom:12px; color:#000; }
 /* drawer (≤900px): Baymard sizes – 30px visible handle inside a 44 × 44px touch
    area (transparent border); the rail on desktop keeps the 18px handle */
 @media (max-width:900px) {

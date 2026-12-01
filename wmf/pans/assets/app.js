@@ -481,9 +481,10 @@
     return '<div class="card-rating" aria-label="' + p.rating.toFixed(1) + ' / 5"><span class="card-stars" aria-hidden="true">' + stars + '</span><span class="rating-count">' + p.rating.toFixed(1) + ' (' + p.reviews + ')</span></div>';
   }
   /* Cooktop line at the foot of the tile (UX-study key finding): hob icon +
-     short text; hover, focus or tap opens the list of cooktops the product
-     works on, induction first. Only compatible cooktops are listed (no ticks
-     or crosses), so it renders straight from the product cooktop field (PIM). */
+     "Cooktop type: Induction, Gas, …" in plain text, always visible, no link or
+     popup (as in the usability-test prototype, where it tested best). Only
+     compatible cooktops are listed, induction first, straight from the product
+     cooktop field (PIM). */
   var ALL_HOBS = ['Induction', 'Gas', 'Electric', 'Glass ceramic'];
   var ICON_HOB = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5"/><circle cx="8" cy="8" r="2.75"/><circle cx="16.25" cy="8.25" r="2"/><circle cx="7.75" cy="16.25" r="2"/><circle cx="16" cy="16" r="2.75"/></svg>';
   function hobOrder(a, b) {
@@ -493,14 +494,8 @@
   function cardHobHTML(p) {
     var c = (p.cooktop || []).slice().sort(hobOrder);
     if (!c.length) return '';
-    var induction = c.indexOf('Induction') >= 0;
-    var all = ALL_HOBS.every(function (h) { return c.indexOf(h) >= 0; });
-    var label = !induction ? t('Not for induction') : all ? t('All cooktops') : c.map(function (h) { return t(h); }).join(', ');
-    var rows = c.map(function (h) { return '<li>' + esc(t(h)) + '</li>'; }).join('');
-    var id = 'hob-' + p.id;
-    return '<div class="card-hob' + (induction ? '' : ' no-induction') + '">' +
-      '<button type="button" class="card-hob-btn" aria-expanded="false" aria-controls="' + id + '">' + ICON_HOB + '<span>' + label + '</span></button>' +
-      '<div class="hob-pop" id="' + id + '" role="region" aria-label="' + t('Suitable for') + '"><p class="hob-pop-title">' + t('Suitable for') + '</p><ul>' + rows + '</ul></div></div>';
+    return '<p class="card-hob">' + ICON_HOB + '<span><span class="card-hob-lbl">' + t('Cooktop type') + ':</span> ' +
+      c.map(function (h) { return esc(t(h)); }).join(', ') + '</span></p>';
   }
 
   var HEART = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 5.3a4.9 4.9 0 0 0-6.9 0L12 6.5l-1.2-1.2a4.9 4.9 0 0 0-6.9 6.9l1.2 1.2L12 20.3l6.9-6.9 1.2-1.2a4.9 4.9 0 0 0 0-6.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -692,7 +687,6 @@
   /* Variant rows on tiles: one line only. Hide options from the end (never
      the selected one) until the row fits, and say how many are hidden in a
      "+N more" link to the PDP. Runs after every render and on resize. */
-  /* cooktop popup: CSS shows it on hover/focus; a tap or Enter pins it open */
   /* award details: same pattern; × or a tap elsewhere closes */
   function closeAwards(except) {
     document.querySelectorAll('.card-award.open').forEach(function (h) {
@@ -713,21 +707,6 @@
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAwards(); });
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('.card-hob-btn');
-    document.querySelectorAll('.card-hob.open').forEach(function (h) {
-      if (!btn || h !== btn.parentNode) { h.classList.remove('open'); h.querySelector('.card-hob-btn').setAttribute('aria-expanded', 'false'); }
-    });
-    if (btn) {
-      var open = btn.parentNode.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open);
-    }
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    document.querySelectorAll('.card-hob.open').forEach(function (h) { h.classList.remove('open'); h.querySelector('.card-hob-btn').setAttribute('aria-expanded', 'false'); });
-  });
-
   /* Variant rows on the tile: at most OPT_MAX options per row (desktop 5,
      mobile 4), the selected one always among them; the rest sit behind a
      "+N more" link to the PDP. If a row is still too wide for the tile
@@ -832,6 +811,29 @@
     setCols(saved === '1' ? 1 : 2, false);
   })();
 
+  /* Phones: once per session the first tile's gallery slides about half-way to
+     the second image and back, to show the images can be swiped. Only that
+     one tile; skipped with reduced motion. */
+  var HINT_STORE = 'wmf.plp.swipeHint', hintArmed = false;
+  function galleryHint() {
+    if (hintArmed || !window.IntersectionObserver || !window.matchMedia('(max-width: 900px)').matches ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { if (sessionStorage.getItem(HINT_STORE)) return; } catch (e) {}
+    var track = grid.querySelector('.card--plp .media-track');
+    if (!track || track.children.length < 2) return;
+    hintArmed = true;
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      try { sessionStorage.setItem(HINT_STORE, '1'); } catch (e) {}
+      setTimeout(function () {
+        if (!track.isConnected || track.scrollLeft > 2) return;
+        track.classList.add('is-hinting');
+        setTimeout(function () { track.classList.remove('is-hinting'); }, 900);
+      }, 500);
+    }, { threshold: 0.8 });
+    io.observe(track);
+  }
   function renderGrid() {
     if (!grid) return;
     var list = currentList();
@@ -840,6 +842,7 @@
     if (CAMPAIGN && !searchQ && cards.length > bannerAt) cards.splice(bannerAt, 0, campaignHTML(CAMPAIGN));
     grid.innerHTML = cards.length ? cards.join('') : noResultsHTML();
     fitOptRows(grid);
+    galleryHint();
     // zero results: strip the page down to the message and its escape routes
     document.body.classList.toggle('searching-empty', !!searchQ && list.length === 0);
     updateSearchHead(list.length);
@@ -882,11 +885,10 @@
       '<p>' + t('Leave your email and we’ll let you know when your selected pan is back in stock.') + '</p>' +
       '<div class="stock-dialog-product"><img src="' + img(v.sku) + '" alt="" width="72" height="72"><div><p>' + esc(nameOf(p)) + '</p><span>' + esc(t(v.size)) + '</span></div></div>' +
       '<form class="stock-form" novalidate><label for="stockEmail">' + t('Email address') + '</label><input id="stockEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="stockEmailError"><p class="stock-email-error" id="stockEmailError" role="alert" hidden>' + t('Please enter a valid email address.') + '</p>' +
-        /* legal copy and newsletter opt-in as on the live wmf.com form (name
-           fields left out on purpose); wording to be confirmed by Legal */
+        /* legal copy as on the live wmf.com form; no name fields and no newsletter
+           opt-in, so the form stays on the one task. Wording to be confirmed by Legal */
         '<p class="stock-legal">' + t('If the product is not back in stock within 3 months, your request is deleted automatically. The price valid when you order applies.') + '</p>' +
         '<p class="stock-legal">' + t('By signing up, I accept the %t and %p.').replace('%t', '<a href="https://www.wmf.com/de/de/rechtliches/agb.html" target="_blank" rel="noopener">' + t('terms and conditions') + '</a>').replace('%p', '<a href="https://www.wmf.com/de/de/rechtliches/datenschutzerklaerung.html" target="_blank" rel="noopener">' + t('privacy policy') + '</a>') + '</p>' +
-        '<label class="stock-optin"><input type="checkbox" name="newsletter"><span><strong>' + t('Receive the WMF newsletter') + '</strong>' + t('I consent to WMF creating personal profiles from my personal data, purchase and usage behaviour, and sending me personalised offers and a newsletter about products and special promotions by email, and using this data for advertising on social media (e.g. Facebook). I can revoke this consent at any time.') + '</span></label>' +
         '<button class="dialog-primary" type="submit">' + t('Notify me') + '</button></form>' +
       '<p class="prototype-note">' + t('Prototype preview — no email is sent.') + '</p>';
     document.body.appendChild(dialog);
@@ -909,6 +911,15 @@
       dialog.insertAdjacentHTML('beforeend', '<button type="button" class="dialog-primary" data-dialog-close>' + t('Continue shopping') + '</button>');
       dialog.querySelector('.dialog-primary').focus();
     });
+    /* keep the dialog inside the visible area when the phone keyboard opens */
+    var vv = window.visualViewport;
+    function fitVV() {
+      if (!vv) return;
+      dialog.style.setProperty('--vvh', vv.height + 'px');
+      if (document.activeElement === input) input.scrollIntoView({ block: 'nearest' });
+    }
+    if (vv) { fitVV(); vv.addEventListener('resize', fitVV); dialog.addEventListener('close', function () { vv.removeEventListener('resize', fitVV); }); }
+    input.addEventListener('focus', function () { setTimeout(function () { input.scrollIntoView({ block: 'nearest' }); }, 300); });
     document.body.classList.add('plp-dialog-open');
     dialog.showModal();
     input.focus();

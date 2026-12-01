@@ -119,7 +119,7 @@
     heart:  '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/></svg>',
     pin:    '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 0 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     user:   '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>',
-    bag:    '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12.5H5L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
+    bag:    '<svg width="20" height="23" viewBox="0 0 19.989 22.726" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M19.489 22.225H.5L2.063 6.618h15.863Z"/><path d="m6.733 9.643.058-5.911a3.232 3.232 0 1 1 6.464 0v5.911"/></svg>',   /* live wmf.com basket.svg */
     chev:   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
     x:      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     xs:     '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -399,10 +399,10 @@
 
   /* tile icon buttons: bag and heart drawn on the same 24px grid, same
      1.5 stroke, optically centred in the 44px circle */
-  var BAG_S = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.5h13.6l1 12H4.2l1-12Z"/><path d="M8.75 8.5V7a3.25 3.25 0 0 1 6.5 0v1.5"/></svg>';
-  /* tile "add to cart": the header bag plus a "+" inside, so it reads as
-     add, not open the cart (the header bag stays as it is) */
-  var BAG_ADD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.5h13.6l1 12H4.2l1-12Z"/><path d="M8.75 8.5V7a3.25 3.25 0 0 1 6.5 0v1.5"/><path d="M12 11.75v5.5M9.25 14.5h5.5"/></svg>';
+  /* tile "add to cart": exactly the live wmf.com header basket (Hyvä theme
+     heroicons/outline/basket.svg, 20 × 23, 1px stroke) with a "+" centred in
+     the bag body, so it reads as add, not open the cart */
+  var BAG_ADD = '<svg width="20" height="23" viewBox="0 0 19.989 22.726" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.489 22.225H.5L2.063 6.618h15.863Z"/><path d="m6.733 9.643.058-5.911a3.232 3.232 0 1 1 6.464 0v5.911"/><path d="M9.995 11.17v6.5M6.745 14.42h6.5"/></svg>';
 
   /* ---- session cart + back-in-stock notify (UX-study #8 / #18) ----
      Quantities live in sessionStorage so tiles, the header badge and the

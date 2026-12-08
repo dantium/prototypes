@@ -6,7 +6,7 @@
     if (!n) return;
     const [name, setup, live, change, sources] = n;
     const d = document.createElement('details');
-    d.className = 'mnote' + (live && !['marks', 'c19', 'c20', 'c21'].includes(row.dataset.note) ? '' : ' warn');
+    d.className = 'mnote';
     if (row.matches('.wmf-slider, [class*="wmf-text-image"]') || row.querySelector('[data-content-type="wmf-video"]')) d.classList.add('in');
     d.innerHTML = `<summary><i></i>${name}</summary><div><p>${setup}</p>${change ? `<p>${change}</p>` : ''}<p>${live ? `<a href="${live}" target="_blank" rel="noopener">See it live on wmf.com</a>` : 'No live example found'}</p>${sources ? `<p>Sources: ${sources.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(', ')}</p>` : ''}</div>`;
     row.appendChild(d);
